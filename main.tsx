@@ -7,12 +7,15 @@ import { createRoot } from "react-dom/client";
 import {
   BookOpen,
   NotebookPen,
-  LayoutDashboard,
+  House,
+  NotebookTabs,
   Library,
   Layers,
   ClipboardCheck,
+  ListChecks,
   BookMarked,
-  Bookmark,
+  BookText,
+  Compass,
   Clock3,
   Check,
   Menu,
@@ -51,12 +54,12 @@ const pages = [
 ] as const;
 type Page = (typeof pages)[number];
 const icons = [
-  LayoutDashboard,
-  Library,
+  House,
+  NotebookTabs,
   Layers,
-  ClipboardCheck,
-  BookMarked,
-  Bookmark,
+  ListChecks,
+  BookText,
+  Compass,
 ];
 const focusDomains = weights
   .map((weight, index) => ({ weight, index }))
@@ -211,7 +214,7 @@ function App() {
                 onClick={() => goto(v)}
               >
                 <span className="nav-icon">
-                  <I aria-hidden="true" size={19} />
+                  <I aria-hidden="true" size={19} strokeWidth={1.8} />
                 </span>
                 {v}
               </button>
@@ -233,7 +236,7 @@ function App() {
         <div className="utility">
           <span>Claude Developer Foundations</span>
           <span className="exam-date">
-            <Flag aria-hidden="true" size={15} />{" "}
+            <span className="deadline-icon"><Flag aria-hidden="true" size={14} strokeWidth={2} /></span>{" "}
             <time
               dateTime="2026-12-31"
               aria-label="Exam deadline, 31 December 2026"
@@ -376,7 +379,7 @@ function App() {
                 <button className={"tool " + c} key={t} onClick={() => goto(t)}>
                   <span className="tool-number" aria-hidden="true">0{index + 1}</span>
                   <span className="iconbox">
-                    <I size={24} />
+                    <I aria-hidden="true" size={24} strokeWidth={1.8} />
                   </span>
                   <strong>{t}</strong>
                   <span>{sub}</span>
@@ -556,7 +559,9 @@ function App() {
                     rel="noreferrer"
                     key={v.title}
                   >
-                    {v.video ? <Play /> : <FileText />}
+                    <span className={"resource-icon" + (v.video ? " video-icon" : " document-icon")}>
+                      {v.video ? <Play aria-hidden="true" /> : <FileText aria-hidden="true" />}
+                    </span>
                     <div>
                       <strong>{v.title}</strong>
                       <p>{v.why}</p>

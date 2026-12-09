@@ -1838,3 +1838,162 @@ footer {
   .trail,
   .terrain [data-active="true"] .map-halo { animation: none; }
 }
+
+/* A shared icon language: outlined navigation, contained action marks, and
+   small circular resource seals inspired by the supplied reference sheet. */
+button svg,
+a svg {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.nav-icon {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  border: 1px solid rgb(228 235 223 / 22%);
+  border-radius: 50%;
+  color: #dce4d8;
+  transition: color 180ms ease, background 180ms ease, border-color 180ms ease, transform 180ms ease;
+}
+.sidebar nav button:hover:not(:disabled) .nav-icon {
+  border-color: rgb(230 189 89 / 55%);
+  color: var(--amber);
+  transform: rotate(-5deg);
+}
+.sidebar nav .active .nav-icon {
+  border-color: var(--amber);
+  background: var(--amber);
+  color: #21392c;
+  box-shadow: 0 0 0 3px rgb(230 189 89 / 15%), 0 2px 7px rgb(0 0 0 / 18%);
+}
+.sidebar nav .active .nav-icon svg {
+  stroke-width: 2.1px;
+}
+.iconbox {
+  width: 46px;
+  height: 46px;
+  flex: 0 0 46px;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--tool-ink, #315a45) 22%, transparent);
+  background: var(--tool-ink, #315a45);
+  color: var(--tool-surface, #fffdf7);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--tool-accent, #e6bd59) 55%, transparent), 0 4px 9px rgb(40 44 33 / 13%);
+  transition: transform 220ms cubic-bezier(.2,.8,.2,1), box-shadow 220ms ease;
+}
+.tool:hover:not(:disabled) .iconbox,
+.practice-mode:hover .iconbox {
+  transform: translateY(-2px) rotate(-6deg) scale(1.06);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--tool-accent, #e6bd59) 48%, transparent), 0 8px 13px rgb(40 44 33 / 17%);
+}
+.tool .iconbox svg {
+  width: 23px;
+  height: 23px;
+  stroke-width: 1.8px;
+}
+.practice-mode .iconbox {
+  width: 48px;
+  height: 48px;
+}
+.resource-list a > .resource-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  margin-left: 2px;
+  border: 1px solid #d5d8ca;
+  border-radius: 50%;
+  background: #f8f7ef;
+  color: #375b43;
+  box-shadow: 0 0 0 3px #e9eadf, 0 3px 8px rgb(40 44 33 / 8%);
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+.resource-list a > .resource-icon svg {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  stroke-width: 1.9px;
+}
+.resource-list a > .video-icon {
+  border-color: #c79173;
+  background: #f1dfd3;
+  color: #7d382e;
+  box-shadow: 0 0 0 3px #f5e9df, 0 3px 8px rgb(40 44 33 / 8%);
+}
+.resource-list a > .video-icon svg {
+  fill: currentColor;
+  stroke-width: 1.3px;
+}
+.resource-list a:hover > .resource-icon {
+  transform: rotate(-7deg) scale(1.06);
+  box-shadow: 0 0 0 4px #e9eadf, 0 6px 12px rgb(40 44 33 / 13%);
+}
+.resource-list a:hover > .video-icon {
+  box-shadow: 0 0 0 4px #f5e9df, 0 6px 12px rgb(40 44 33 / 13%);
+}
+.deadline-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #6e592b;
+  color: #f8e3a8;
+}
+.deadline-icon svg {
+  width: 12px;
+  height: 12px;
+}
+.progress-link > svg {
+  width: 30px;
+  height: 30px;
+  padding: 7px;
+  border-radius: 50%;
+  background: #e9eadf;
+  color: #3b5c43;
+}
+.sticky > svg {
+  width: 34px;
+  height: 34px;
+  padding: 7px;
+  flex: 0 0 34px;
+  border-radius: 50%;
+  background: rgb(255 253 247 / 70%);
+  color: #705727;
+}
+.feedback > strong::before {
+  content: "";
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin: 0 8px 1px 0;
+  border-radius: 50%;
+  background: currentColor;
+}
+@media (max-width: 530px) {
+  .nav-icon {
+    width: 32px;
+    height: 32px;
+    flex-basis: 32px;
+  }
+  .iconbox {
+    width: 40px;
+    height: 40px;
+    flex-basis: 40px;
+  }
+  .resource-list a > .resource-icon {
+    width: 40px;
+    height: 40px;
+    flex-basis: 40px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-icon,
+  .iconbox,
+  .resource-icon {
+    transition: none;
+  }
+}
