@@ -25,6 +25,8 @@
   --route: #125945;
   --focus: #a34836;
   --hero-edge: #436356;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --title: "Fraunces", "Iowan Old Style", Georgia, serif;
   --body: "Source Sans 3 Variable", sans-serif;
   --mono: "IBM Plex Mono", monospace;
@@ -66,13 +68,16 @@ button {
   font-weight: 620;
   touch-action: manipulation;
   transition:
-    background-color 160ms ease,
-    border-color 160ms ease,
-    color 160ms ease;
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease,
+    transform 140ms var(--ease-out);
 }
-button:hover:not(:disabled),
-select:hover {
-  border-color: var(--forest);
+@media (hover: hover) and (pointer: fine) {
+  button:hover:not(:disabled),
+  select:hover {
+    border-color: var(--forest);
+  }
 }
 button:disabled {
   cursor: default;
@@ -206,11 +211,11 @@ b {
   transform-origin: center;
   animation: mark-waypoint 400ms 260ms ease-out both;
 }
-@media (prefers-reduced-motion: no-preference) {
-  :is(.brand, .mobile-bar):is(:hover, :focus-visible) .brand-route {
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  :is(.brand, .mobile-bar):hover .brand-route {
     animation-name: trace-route-again;
   }
-  :is(.brand, .mobile-bar):is(:hover, :focus-visible) .brand-waypoint {
+  :is(.brand, .mobile-bar):hover .brand-waypoint {
     animation-name: mark-waypoint-again;
   }
 }
@@ -788,9 +793,11 @@ main > h2 {
 }
 .feedback[data-result="partial"] {
   background: var(--ochre);
+  border-left-color: #a8813d;
 }
 .feedback[data-result="incorrect"] {
   background: var(--rose);
+  border-left-color: #a9483c;
 }
 .feedback[data-result="partial"] > strong {
   color: var(--gold);
@@ -830,14 +837,12 @@ main > h2 {
 }
 .reveal,
 .diagram p {
-  animation: appear 0.22s ease-out;
-}
-@keyframes appear {
-  from {
-    clip-path: inset(0 0 95% 0);
-  }
-  to {
-    clip-path: inset(0);
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 180ms ease-out, transform 180ms var(--ease-out);
+  @starting-style {
+    opacity: 0;
+    transform: translateY(5px);
   }
 }
 .practicegrid {
@@ -947,6 +952,14 @@ summary {
 }
 .notice {
   color: var(--ink);
+  border-left: 3px solid #658267;
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 160ms ease-out, transform 180ms var(--ease-out);
+  @starting-style {
+    opacity: 0;
+    transform: translateY(5px);
+  }
 }
 @media (min-width: 1650px) {
   .shell {
@@ -1143,8 +1156,20 @@ summary {
   *::before,
   *::after {
     animation: none !important;
-    transition: none !important;
+    transition-property: color, background-color, border-color, opacity, fill, stroke !important;
+    transition-duration: 120ms !important;
     scroll-behavior: auto !important;
+  }
+  button:active:not(:disabled),
+  .sidebar nav button:hover:not(:disabled),
+  .tool:hover:not(:disabled),
+  .domainrow:hover,
+  .resource-list a:hover,
+  .option:hover:not(:disabled),
+  .resource-list a:hover > .resource-icon,
+  .tool:hover:not(:disabled) .iconbox,
+  .practice-mode:hover .iconbox {
+    transform: none !important;
   }
 }
 .primer {
@@ -1166,13 +1191,8 @@ summary {
   margin-top: 16px;
 }
 
-button:active:not(:disabled) {
-  transform: translateY(1px);
-}
-@media (prefers-reduced-motion: reduce) {
-  button:active:not(:disabled) {
-    transform: none;
-  }
+button:active:not(:disabled):not(:focus-visible) {
+  transform: scale(0.97);
 }
 
 /* Editorial field-journal system from the Netlify redesign preview. */
@@ -1346,18 +1366,10 @@ h3,
 .terrain {
   height: clamp(132px, 13vw, 190px);
 }
-.trail {
-  animation: route-drift 15s linear infinite;
-}
-@keyframes route-drift {
-  to { stroke-dashoffset: -80; }
-}
 .terrain [data-active="true"] .map-halo {
-  animation: waypoint-wake 2.8s ease-in-out infinite;
-}
-@keyframes waypoint-wake {
-  0%, 100% { opacity: .28; transform: scale(.86); }
-  50% { opacity: .8; transform: scale(1.08); }
+  opacity: .55;
+  transform: scale(.92);
+  transition: opacity 180ms ease, transform 220ms var(--ease-in-out);
 }
 .map-title {
   font-family: var(--mono);
@@ -1696,6 +1708,14 @@ h3,
 }
 .feedback {
   border-radius: 9px;
+  border-left: 3px solid #658267;
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 160ms ease-out, transform 180ms var(--ease-out);
+  @starting-style {
+    opacity: 0;
+    transform: translateY(5px);
+  }
 }
 .flash {
   position: relative;
@@ -1994,6 +2014,56 @@ a svg {
   .nav-icon,
   .iconbox,
   .resource-icon {
-    transition: none;
+    transition-property: color, background-color, border-color, opacity, fill, stroke;
+    transition-duration: 120ms;
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .sidebar nav button:hover:not(:disabled),
+  .tool:hover:not(:disabled),
+  .domainrow:hover,
+  .option:hover:not(:disabled),
+  .resource-list a:hover,
+  .primary:hover:not(:disabled),
+  .cream:hover,
+  .sidebar nav button:hover:not(:disabled) .nav-icon,
+  .tool:hover:not(:disabled) .iconbox,
+  .practice-mode:hover .iconbox,
+  .resource-list a:hover > .resource-icon {
+    transform: none;
+  }
+  .resource-list a:hover {
+    box-shadow: none;
+  }
+  .sidebar nav button:hover:not(:disabled) {
+    background: transparent;
+    color: #d0d8cc;
+  }
+  .sidebar nav .active:hover:not(:disabled) {
+    background: rgb(255 255 255 / 10%);
+    color: #fffdf7;
+  }
+  .tool:hover:not(:disabled) {
+    border-color: var(--tool-accent);
+    background: var(--tool-surface);
+    box-shadow: 0 4px 12px rgb(56 51 37 / 4%);
+  }
+  .domainrow:hover {
+    background: transparent;
+  }
+  .chapter .domainrow:hover {
+    background: #fbfaf5;
+  }
+  .primary:hover:not(:disabled) {
+    background: var(--amber);
+    color: #263326;
+    box-shadow: 0 4px 0 rgb(0 0 0 / 10%);
+  }
+  .cream:hover,
+  .flash .cream:hover {
+    background: var(--amber);
+    color: #263326;
+    box-shadow: 0 4px 0 rgb(0 0 0 / 10%);
   }
 }

@@ -950,7 +950,9 @@ function Quiz({
         )}
       </div>
       <progress value={r.cursor + 1} max={r.items.length} />
-      <h2>{q.text}</h2>
+      <h2 className="question-prompt" aria-live="polite" aria-atomic="true">
+        {q.text}
+      </h2>
       {q.mode !== "single" && (
         <p>
           {q.mode === "pair"
