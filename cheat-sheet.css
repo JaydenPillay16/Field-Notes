@@ -1,0 +1,245 @@
+.ccdv-sheet {
+  --ccdv-gap: clamp(1rem, 3vw, 2.4rem);
+  --ccdv-pad: clamp(.9rem, 2.5vw, 1.5rem);
+  --ccdv-scroll: calc(var(--header-height) + 1.35rem);
+  color: var(--ink);
+}
+
+.ccdv-sheet .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.ccdv-sheet :focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.ccdv-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 1.25rem var(--ccdv-gap);
+  padding: var(--ccdv-pad);
+  border: 1px solid #c8d2c2;
+  border-radius: var(--study-radius);
+  background: var(--study-sage);
+}
+
+.ccdv-intro p { max-width: 68ch; margin: 0 0 .45rem; }
+.ccdv-intro small { color: var(--study-muted); }
+
+.ccdv-print, .ccdv-reveal, .ccdv-practice {
+  width: fit-content;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  padding: .45rem .85rem;
+  border: 1px solid #aabaaa;
+  border-radius: .55rem;
+  color: var(--dark);
+  background: var(--study-paper);
+  font-weight: 700;
+}
+
+.ccdv-print:hover, .ccdv-reveal:hover, .ccdv-practice:hover { background: var(--study-gold); }
+
+.ccdv-facts {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .75rem;
+  margin: 0;
+  padding-top: .95rem;
+  border-top: 1px solid #c8d2c2;
+}
+
+.ccdv-facts div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: .18rem; }
+.ccdv-facts dd { margin: 0; color: var(--dark); font: 550 clamp(1.5rem, 3vw, 2.1rem)/1 var(--title); }
+.ccdv-facts dt { color: var(--study-muted); line-height: 1.3; }
+
+.ccdv-layout {
+  display: grid;
+  grid-template-columns: minmax(11rem, 14.5rem) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--ccdv-gap);
+  margin-top: var(--ccdv-gap);
+}
+
+.ccdv-index {
+  position: sticky;
+  top: var(--ccdv-scroll);
+  max-height: calc(100dvh - var(--ccdv-scroll) - 1rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: .55rem;
+  border: 1px solid var(--study-rule);
+  border-radius: var(--study-radius);
+  background: var(--study-paper);
+}
+
+.ccdv-index strong {
+  display: block;
+  margin: .45rem .55rem .15rem;
+  color: var(--study-muted);
+}
+
+.ccdv-index strong:not(:first-child), .ccdv-index-end {
+  margin-top: .5rem;
+  padding-top: .5rem;
+  border-top: 1px solid var(--study-rule);
+}
+
+.ccdv-index button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .35rem;
+  min-height: 36px;
+  width: 100%;
+  padding: .25rem .55rem;
+  border: 0;
+  border-radius: .45rem;
+  background: transparent;
+  text-align: start;
+}
+
+.ccdv-index button:hover { background: var(--study-sage); }
+.ccdv-index button:focus-visible { outline-offset: -2px; }
+.ccdv-index button span { color: var(--study-muted); font-variant-numeric: tabular-nums; }
+.ccdv-mobile-index { display: none; }
+
+.ccdv-content { min-width: 0; }
+.ccdv-content > section + section { margin-top: clamp(2.2rem, 5vw, 3.8rem); }
+.ccdv-content :is(h2, h3, p) { margin: 0; }
+.ccdv-content h2 { color: var(--dark); scroll-margin-top: var(--ccdv-scroll); }
+.ccdv-content h3 { color: var(--dark); line-height: 1.22; }
+.ccdv-content h2 + :is(p, dl, div, ul) { margin-top: .75rem; }
+.ccdv-content p + p { margin-top: .45rem; }
+.ccdv-content p { max-width: 75ch; }
+.ccdv-content a { color: var(--route); text-underline-offset: .19em; }
+.ccdv-content a:hover { text-decoration-thickness: 2px; }
+
+.ccdv-callout, .ccdv-exam-tip {
+  padding: .75rem 1rem;
+  border-inline-start: 3px solid #a18137;
+  border-radius: 0 .55rem .55rem 0;
+  background: var(--study-gold);
+}
+
+.ccdv-decisions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: .65rem 0 1.1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.ccdv-decisions li {
+  display: grid;
+  align-content: start;
+  gap: .18rem;
+  padding: .65rem .8rem .65rem 0;
+  border-bottom: 1px solid var(--study-rule);
+}
+
+.ccdv-decisions li:nth-child(even) { padding-inline-start: .85rem; border-inline-start: 1px solid var(--study-rule); }
+.ccdv-decisions strong { color: var(--dark); }
+
+.ccdv-comparison {
+  width: 100%;
+  border: 1px solid var(--study-rule);
+  border-spacing: 0;
+  border-radius: .65rem;
+  overflow: hidden;
+  background: var(--study-paper);
+  text-align: start;
+}
+
+.ccdv-comparison thead { background: var(--study-sage); color: var(--dark); }
+.ccdv-comparison :is(th, td) { padding: .55rem .68rem; vertical-align: top; text-align: start; }
+.ccdv-comparison tbody th { font-weight: 600; }
+.ccdv-comparison tbody :is(th, td) { border-top: 1px solid var(--study-rule); }
+
+.ccdv-plan, .ccdv-recalls, .ccdv-examples { display: grid; gap: .85rem; }
+.ccdv-plan, .ccdv-recalls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ccdv-examples { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ccdv-examples, .ccdv-recalls { margin-top: 1rem; }
+
+.ccdv-card {
+  padding: .9rem 1rem;
+  border: 1px solid var(--study-rule);
+  border-radius: .75rem;
+  background: var(--study-paper);
+}
+
+.ccdv-card h3 + p { margin-top: .45rem; }
+.ccdv-card ol { margin: .55rem 0 0; padding-inline-start: 1.15rem; }
+.ccdv-card ol li + li { margin-top: .5rem; }
+.ccdv-exam-tip { margin-top: .9rem; }
+.ccdv-exam-tip p { margin-top: .3rem; }
+
+.ccdv-terms { margin-bottom: 1rem; }
+.ccdv-terms div { padding: .55rem 0; border-bottom: 1px solid var(--study-rule); }
+.ccdv-terms dt { color: var(--dark); font-weight: 700; }
+.ccdv-terms dd { margin: .15rem 0 0; max-width: 72ch; }
+
+.ccdv-flow { margin: 0; padding: .75rem .9rem; border-radius: .7rem; background: var(--study-sage); }
+.ccdv-flow figcaption { color: var(--dark); font-weight: 700; }
+.ccdv-flow ol { display: flex; flex-wrap: wrap; gap: .35rem .75rem; margin: .45rem 0 0; padding: 0; list-style: none; }
+.ccdv-flow li + li::before { content: ""; display: inline-block; width: .5rem; height: .5rem; margin-inline-end: .7rem; border-block-start: 1px solid; border-inline-end: 1px solid; transform: rotate(45deg); vertical-align: .12em; }
+
+.ccdv-domain { border-top: 1px solid var(--study-rule); padding-top: 1.05rem; }
+.ccdv-domain-head { display: flex; justify-content: space-between; align-items: baseline; gap: .6rem; }
+.ccdv-domain-head span { flex: none; padding: .2rem .55rem; border-radius: .4rem; color: var(--dark); background: var(--study-sage); font-weight: 700; }
+.ccdv-objective { margin-top: .85rem; padding: .85rem var(--ccdv-pad); border: 1px solid var(--study-rule); border-radius: var(--study-radius); background: var(--study-paper); }
+.ccdv-objective ul { max-width: 75ch; margin: .6rem 0; padding-inline-start: 1.2rem; }
+.ccdv-objective li + li { margin-top: .45rem; }
+.ccdv-cue { padding: .55rem .7rem; border-radius: .4rem; background: var(--study-sage); }
+.ccdv-cue strong { margin-inline-end: .35rem; color: var(--dark); }
+.ccdv-lesson { display: inline-flex; align-items: center; gap: .4rem; margin-top: .5rem; padding: .3rem 0; }
+.ccdv-links { display: flex; flex-wrap: wrap; gap: .35rem 1rem; margin: .75rem 0 0; padding: 0; list-style: none; }
+.ccdv-links a { display: inline-block; padding: .22rem 0; }
+
+.ccdv-recall { display: flex; flex-direction: column; align-items: start; }
+.ccdv-recall button { margin-top: auto; }
+.ccdv-recall > p { margin-bottom: .65rem; }
+.ccdv-trace { max-width: 100%; margin: .55rem 0; padding: .5rem .65rem; border-radius: .4rem; background: var(--study-sage); font: 400 .875em/1.55 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.ccdv-answer { margin-top: .65rem; padding: .65rem .75rem; border-radius: .5rem; background: var(--study-sage); }
+.ccdv-practice { margin-top: .9rem; }
+
+@media (max-width: 850px) {
+  .ccdv-sheet { --ccdv-scroll: calc(var(--header-height) + 3.8rem); }
+  .ccdv-index { display: none; }
+  .ccdv-layout { grid-template-columns: minmax(0, 1fr); }
+  .ccdv-mobile-index { display: block; position: sticky; top: calc(var(--header-height) + .35rem); z-index: 2; }
+  .ccdv-mobile-index select { width: 100%; min-height: 44px; padding: .55rem .75rem; border: 1px solid #aabaaa; border-radius: .55rem; color: var(--dark); background: var(--study-paper); font: inherit; font-weight: 700; }
+}
+
+@media (max-width: 560px) {
+  .ccdv-intro, .ccdv-decisions, .ccdv-plan, .ccdv-examples, .ccdv-recalls { grid-template-columns: minmax(0, 1fr); }
+  .ccdv-decisions li:nth-child(even) { padding-inline-start: 0; border-inline-start: 0; }
+  .ccdv-comparison :is(th, td) { padding: .43rem; overflow-wrap: anywhere; }
+  .ccdv-flow ol { flex-direction: column; padding-inline-start: 1.25rem; list-style: decimal; }
+  .ccdv-flow li + li::before { display: none; }
+}
+
+@media print {
+  body:has(.ccdv-sheet) { background: white; color: black; }
+  body:has(.ccdv-sheet) main.fieldnotes-page { width: 100%; max-width: none; padding: 0; }
+  body:has(.ccdv-sheet) :is(.fieldnotes-header, .fieldnotes-footer, .skip-link, .notice) { display: none !important; }
+  .ccdv-sheet { --ccdv-gap: .8rem; --ccdv-pad: .55rem; color: black; font-size: 10pt; }
+  .ccdv-sheet :is(.ccdv-index, .ccdv-mobile-index, .ccdv-print, .ccdv-reveal, .ccdv-practice, .ccdv-lesson) { display: none; }
+  .ccdv-sheet .ccdv-layout { display: block; }
+  .ccdv-sheet .ccdv-intro { grid-template-columns: minmax(0, 1fr); }
+  .ccdv-sheet .ccdv-content > section + section { margin-top: 1.25rem; }
+  .ccdv-sheet :is(h2, h3, .ccdv-domain-head) { break-after: avoid; }
+  .ccdv-sheet :is(.ccdv-card, .ccdv-comparison tr, .ccdv-objective, .ccdv-flow) { break-inside: avoid; }
+  .ccdv-sheet .ccdv-answer[hidden] { display: block !important; }
+}

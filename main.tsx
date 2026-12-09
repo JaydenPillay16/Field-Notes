@@ -10,7 +10,7 @@ import RoundReview from "./RoundReview";
 import type { HeroImages } from "./hero-images";
 import { useAutomaticBackup } from "./use-automatic-backup";
 import { annotations } from "./annotations";
-import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import React, { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   BookOpen,
   NotebookPen,
@@ -36,6 +36,7 @@ import {
 import { grade } from "./questions";
 import { destination, followStudyLink, historyRun, pages, parseLocation, type Page, type StudyLocation } from "./study-navigation";
 
+const CheatSheet = lazy(() => import("./CheatSheet"));
 const key = "fieldnotes.ccdv.v1";
 const locationKey = () => `${window.location.hash}|${historyRun(window.history.state) ?? ""}`;
 function load() {
@@ -351,7 +352,11 @@ export default function App({ heroImages, requestedMenu = false }: { heroImages?
             <Syllabus state={s} domain={filter} search={lessonSearch} onDomain={(domain) => navigate({ page: "Syllabus", domain }, false)} onSearch={searchLessons} onLesson={read} />
           ))}
         {page === "Flashcards" && <Cards cards={cards} due={due.map((card) => card.id)} s={s} set={set} />}
-        {page === "Cheat sheet" && <Cheat read={read} />}
+        {page === "Cheat sheet" && (
+          <Suspense fallback={<p role="status">Opening the cheat sheet…</p>}>
+            <CheatSheet read={read} />
+          </Suspense>
+        )}
         {route.page === "Resources" && (
           <ResourceLibrary domain={route.domain ?? -1} onDomain={(domain) => navigate({ page: "Resources", domain }, false)} />
         )}
@@ -777,139 +782,5 @@ function Quiz({
         </>
       )}
     </section>
-  );
-}
-function Cheat({ read }: { read: (id: number) => void }) {
-  const sections = [
-    ["sheet-decisions", "Key concepts"],
-    ["sheet-examples", "Worked examples"],
-    ["sheet-comparison", "Agent vs. workflow"],
-    ["sheet-mistakes", "Common mistakes"],
-  ];
-  return (
-    <article className="reading sheet">
-      <div className="sheet-intro">
-        <p>
-          Claude reasons over the information your application supplies. Your code
-          connects it to the world, enforces permissions, and checks whether the
-          result is useful.
-        </p>
-        <div className="sheet-index" role="group" aria-label="Jump to a cheat sheet section">
-          {sections.map(([id, label]) => (
-            <button key={id} type="button" onClick={() => {
-              const heading = document.getElementById(id);
-              heading?.focus({ preventScroll: true });
-              heading?.scrollIntoView({ block: "start" });
-            }}>
-              {label}
-            </button>
-          ))}
-        </div>
-      </div>
-      <h2 id="sheet-decisions" tabIndex={-1}>Eight decisions to remember</h2>
-      <ul className="sheet-decisions">
-        {[
-          [
-            0,
-            "Architecture",
-            "Fix the sequence in code for auditable tasks. Let an agent choose steps for open-ended work.",
-          ],
-          [
-            6,
-            "API responses",
-            "Read the stop reason and carry tool results into the next turn.",
-          ],
-          [
-            7,
-            "Claude Code",
-            "Check the effective settings and instruction scope when behaviour differs by machine.",
-          ],
-          [
-            9,
-            "Evaluation",
-            "Test representative examples and calibrate subjective judgments against human labels.",
-          ],
-          [
-            12,
-            "Model choice",
-            "Measure cost, latency and quality against the task’s requirements.",
-          ],
-          [
-            14,
-            "Context",
-            "Keep active constraints and relevant evidence when compressing long sessions.",
-          ],
-          [
-            19,
-            "Permissions",
-            "Enforce sensitive-action checks in the runtime with scoped credentials.",
-          ],
-          [
-            21,
-            "Tools",
-            "Describe the expected arguments, validate them and return recoverable errors.",
-          ],
-        ].map(([id, t, b]) => (
-          <li key={id}>
-            <button className="textlink" onClick={() => read(+id)}>
-              {t}
-            </button>{" "}
-            — {b}
-          </li>
-        ))}
-      </ul>
-      <h2 id="sheet-examples" tabIndex={-1}>Three worked examples</h2>
-      <p>
-        <b>Loan application.</b> Identity, affordability and credit checks must
-        run in order. Use a logged workflow so an auditor can verify each step.
-      </p>
-      <p>
-        <b>Missing order ID.</b> Ask for the identifier before calling the
-        lookup. A name can match several customers.
-      </p>
-      <p>
-        <b>Clipped response.</b> A streaming UI stops after one content block.
-        Keep reading until message_stop and inspect the stop reason to detect
-        truncation.
-      </p>
-      <h2 id="sheet-comparison" tabIndex={-1}>Who does what?</h2>
-      <table>
-        <thead>
-          <tr>
-            <th scope="col">Decision</th>
-            <th scope="col">Workflow</th>
-            <th scope="col">Agent</th>
-          </tr>
-        </thead>
-        <tbody>
-          {[
-            ["Next step", "Application rules", "Model chooses"],
-            ["Tool execution", "Runtime", "Runtime"],
-            ["Finish", "Final stage", "Goal or runtime limit"],
-          ].map((r) => (
-            <tr key={r[0]}>
-              <th scope="row">{r[0]}</th>
-              <td>{r[1]}</td>
-              <td>{r[2]}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <h2 id="sheet-mistakes" tabIndex={-1}>Three common mistakes</h2>
-      <ol>
-        <li>
-          Trusting a prompt to enforce permissions. Check authorisation before
-          execution.
-        </li>
-        <li>
-          Ending a stream at the first block boundary. Wait for the whole
-          message to finish.
-        </li>
-        <li>
-          Caching after a unique question. Place the breakpoint after reusable
-          input.
-        </li>
-      </ol>
-    </article>
   );
 }

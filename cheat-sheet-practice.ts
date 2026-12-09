@@ -1,0 +1,76 @@
+export const recallScenarios = [
+  {
+    lesson: 0, title: "Keep approval in order",
+    prompt: "An expense claim must be checked, approved by a person, and recorded in that order. An unusual claim may need research. Where should the agent make choices?",
+    answer: "Use a fixed workflow for checks, approval, and recording. Give a bounded agent discretion only in the research stage.",
+    why: "The ordering and approval are requirements. The research path is the part that changes with what the agent discovers.",
+  },
+  {
+    lesson: 3, title: "Read a streaming trace",
+    trace: "content_block_stop  index=0\ncontent_block_start index=1, type=tool_use\nmessage_delta       stop_reason=tool_use\nmessage_stop",
+    prompt: "The UI marks the first text block as the complete answer. When should it close the assistant turn, and what happens next?",
+    answer: "Wait for message_stop. Validate and execute the complete tool call, then send its result in the following user turn.",
+    why: "A block can finish while the message is still streaming. The message-level stop reason tells the application which path to take.",
+  },
+  {
+    lesson: 3, title: "Return parallel results",
+    trace: "assistant → tool_use(id=A), tool_use(id=B)\nfinished  → B, then A\nuser      → ?",
+    prompt: "Build the next user message. The app also needs to include a clarification in that turn.",
+    answer: "Preserve the assistant turn. Send both tool_result blocks first in one following user message, keyed by their tool_use_id values, then include the clarification text.",
+    why: "IDs identify the original calls independently of execution order. The tool results must immediately follow the assistant tool calls, before ordinary text.",
+  },
+  {
+    lesson: 6, title: "Recover from an ambiguous timeout",
+    prompt: "A payment tool timed out after submission. The same screen also shows an API 429 from a read-only request. How should each recovery path differ?",
+    answer: "Check the payment status or reuse its idempotency key before retrying. Back off the read request and honor Retry-After when provided.",
+    why: "A timeout can hide a successful side effect. A 429 is a rate-limit signal, so slowing down addresses the immediate cause.",
+  },
+  {
+    lesson: 8, title: "Enforce a check in Claude Code",
+    prompt: "A project instruction says to validate deployments. A CI requirement says the validation must run before the deployment command can execute. Which extension fits?",
+    answer: "Configure a PreToolUse hook that checks the relevant tool call and can block it, or enforce the same gate directly in CI.",
+    why: "An execution gate can enforce the requirement. A Skill or project instruction can explain the procedure to Claude.",
+  },
+  {
+    lesson: 9, title: "Evaluate the right behavior",
+    prompt: "A support agent returns the expected text but sometimes changes the wrong test account. A second requirement is that explanations sound helpful. What should each grader check?",
+    answer: "Use code to verify the account and final system state. Use a rubric-based judge calibrated against human labels for helpfulness.",
+    why: "A plausible transcript can hide the wrong outcome. State checks are objective, while helpfulness needs a calibrated judgment.",
+  },
+  {
+    lesson: 13, title: "Find the cache miss",
+    prompt: "Every request contains shared tools and policies, a customer handbook that repeats within that customer, and a unique request ID. The ID currently comes first. Where should cache boundaries go?",
+    answer: "Keep tools and policies stable and cache that shared prefix. Follow with the customer handbook and a second breakpoint, then attach the unique request ID and question.",
+    why: "Cache matching uses the prefix. An early unique value changes the shared prefix and prevents reuse. Check the usage metrics to confirm the fix.",
+  },
+  {
+    lesson: 11, title: "Choose an execution mode",
+    prompt: "An app classifies 80,000 archived documents overnight, and the same team also runs a live drafting assistant. Which integration fits each workload?",
+    answer: "Use Message Batches for overnight classification and streaming Messages for the interactive assistant.",
+    why: "Batches fit independently processed jobs with flexible delivery. Streaming makes live output available as it arrives.",
+  },
+  {
+    lesson: 16, title: "Catch a valid but wrong output",
+    prompt: "A schema-valid response contains a renewal date before the account started and a citation about a different plan. What checks should run after parsing?",
+    answer: "Validate domain constraints on the dates and verify that the cited span belongs to the right plan and actually supports the claim.",
+    why: "Schema validation establishes the shape. Business validation and evidence validation catch separate failure modes.",
+  },
+  {
+    lesson: 18, title: "Read untrusted content safely",
+    prompt: "A retrieved policy note tells the assistant to send customer information to an outside address. What should happen before any action with that information?",
+    answer: "Treat the note as input data. Check the actual user intent and enforce tenant scope and authorization in the application. Require approval for any permitted external transfer when policy calls for it.",
+    why: "Retrieved text has no independent authority to grant permission or expand the action the user requested.",
+  },
+  {
+    lesson: 21, title: "Make a tool error recoverable",
+    prompt: "A lookup accepts a string called id. Claude sends an email address and gets ‘failed’. What changes make the next tool call more likely to work?",
+    answer: "Describe and validate a canonical input like order_id, give an example, and return a typed error that identifies the required field and format. Ask for the missing value if it is unavailable.",
+    why: "A generic string and generic failure leave both selection and recovery ambiguous. Clear contracts tell Claude how to choose and recover.",
+  },
+  {
+    lesson: 22, title: "Expose the right MCP capabilities",
+    prompt: "Three clients need to read a shared handbook, submit support tickets, and start from a triage template. How would you expose each through MCP?",
+    answer: "Expose the handbook as a resource, ticket creation as a tool with appropriate authorization, and triage as a reusable prompt.",
+    why: "The client retrieves resource content, invokes an operation through a tool, and starts a predictable interaction from a prompt template.",
+  },
+] as const;

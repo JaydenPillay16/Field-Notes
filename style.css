@@ -923,28 +923,6 @@ summary {
 .resource-list a:hover strong {
   text-decoration: underline;
 }
-.sheet li {
-  margin-bottom: 8px;
-}
-.sheet .textlink {
-  display: inline;
-  padding: 0;
-  text-decoration: underline;
-}
-.sheet table {
-  border-collapse: collapse;
-  width: 100%;
-  text-align: left;
-}
-.sheet thead {
-  color: var(--forest);
-  background: var(--sage);
-}
-.sheet td,
-.sheet th {
-  border-bottom: 1px solid var(--line);
-  padding: 8px;
-}
 .backupbox {
   margin-top: 15px;
 }
@@ -1729,39 +1707,6 @@ h3,
 }
 .mock-quiz progress::-webkit-progress-value {
   background: #e6bd59;
-}
-.sheet > ul {
-  list-style: none;
-  counter-reset: key-concept;
-  padding: 0;
-}
-.sheet li {
-  counter-increment: key-concept;
-  position: relative;
-  padding: 12px 12px 12px 47px;
-  border-bottom: 1px solid #e2dccf;
-}
-.sheet li::before {
-  content: counter(key-concept, decimal-leading-zero);
-  position: absolute;
-  left: 5px;
-  top: 14px;
-  color: #876d35;
-  font: 500 var(--text-size) var(--mono);
-}
-.sheet li .textlink {
-  font-family: var(--title);
-  font-size: var(--text-size);
-}
-.sheet table {
-  border: 1px solid #dcd4c3;
-  border-radius: 10px;
-  overflow: hidden;
-  background: #fffdf7;
-}
-.sheet thead {
-  background: #e8eadf;
-  color: #314d39;
 }
 .resource-list {
   gap: 10px;

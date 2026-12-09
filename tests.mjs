@@ -1,11 +1,21 @@
 import assert from "node:assert/strict";
 import { expireMocks, fresh, isScored, valid, makeRun, questions, scores } from "./state.ts";
-import { lessons, starterCards } from "./lessons.ts";
+import { domains, lessons, starterCards, weights } from "./lessons.ts";
+import { domainNotes } from "./cheat-sheet-content.ts";
+import { recallScenarios } from "./cheat-sheet-practice.ts";
 import { mockBank, grade } from "./questions.ts";
 import sessionEntry from "./api/account/session.js";
 import { proxyCloudRequest } from "./vercel-cloud.js";
 import { cloudSetupNeeded, proxyIpHeader, proxySecretHeader, sendCodePath, sessionPath } from "./cloud-endpoints.js";
 assert.equal(lessons.length, 24);
+assert.equal(domainNotes.length, domains.length);
+assert.equal(weights.reduce((total, weight) => total + weight, 0), 100);
+assert.deepEqual(domainNotes.flatMap(({ objectives }) => objectives.map(({ lesson }) => lesson)), lessons.map(({ id }) => id));
+for (const [index, domain] of domainNotes.entries()) {
+  assert.ok(domain.objectives.every(({ lesson, points, cue }) => lessons[lesson].d === index && points.length && cue));
+  assert.ok(domain.sources.length && domain.sources.every(({ url }) => new URL(url).protocol === "https:"));
+  assert.ok(recallScenarios.some(({ lesson }) => lessons[lesson].d === index));
+}
 assert.equal(starterCards.length, 20);
 assert.equal(mockBank.length, 86);
 assert.equal(new Set(mockBank.map((item) => item.id)).size, mockBank.length);

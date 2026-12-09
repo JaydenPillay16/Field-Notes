@@ -216,7 +216,7 @@ main.fieldnotes-page {
   background: #f0dfa8;
   border-color: var(--gold-light);
 }
-.fieldnotes-page :is(.question-prompt, .feedback, #flash-prompt, .flash .reveal, .sheet h2):focus-visible {
+.fieldnotes-page :is(.question-prompt, .feedback, #flash-prompt, .flash .reveal):focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 4px;
   border-radius: 3px;
@@ -325,26 +325,6 @@ main.fieldnotes-page {
 .round-answer-copy dt { color: var(--dark); font-weight: 700; }
 .round-answer-copy dd { margin: .2rem 0 0; }
 .round-review .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-
-.fieldnotes-page .sheet { max-width: 76ch; }
-.sheet-intro {
-  padding: clamp(1rem, 2.5vw, 1.5rem);
-  border: 1px solid #cbd5c6;
-  border-radius: var(--study-radius);
-  background: var(--study-sage);
-}
-.sheet-intro p { margin: 0 0 .75rem; max-width: 65ch; }
-.sheet-index { display: flex; flex-wrap: wrap; gap: .35rem; }
-.sheet-index button { padding-inline: .65rem; border-radius: .55rem; }
-.sheet > h2 { margin-top: clamp(1.8rem, 4vw, 3rem); }
-.sheet .sheet-decisions { list-style: none; margin: 0; padding: 0; }
-.sheet .sheet-decisions li { padding: .36rem 0; }
-.sheet li::before { content: none; }
-.sheet ol { padding-inline-start: 1.7rem; }
-.sheet ol li { padding: .55rem 0; }
-.sheet tbody th { text-align: start; font-weight: 600; }
-.sheet table { overflow-wrap: anywhere; }
-.sheet th, .sheet td { padding: .55rem; }
 
 .fieldnotes-footer {
   width: min(calc(100% - 2 * var(--desk-gutter)), var(--desk-width));
@@ -511,5 +491,4 @@ main.fieldnotes-page {
   .chapter-lesson { grid-template-columns: auto minmax(0, 1fr); }
   .chapter-status { grid-column: 2; }
   .fieldnotes-page .practicegrid { grid-template-columns: 1fr; }
-  .sheet-index button { flex: 1 0 auto; }
 }

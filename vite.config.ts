@@ -47,6 +47,7 @@ export default defineConfig(({ mode }) => ({
       assetsInlineLimit: 1000000,
       modulePreload: false,
       outDir: "dist-portable",
+      rollupOptions: { output: { inlineDynamicImports: true } },
     }
     : {},
   plugins: mode === "portable" ? [
@@ -62,30 +63,34 @@ export default defineConfig(({ mode }) => ({
             .replace('src="/client.tsx"', 'src="/portable-client.tsx"');
         },
       },
-      generateBundle(_, bundle) {
-        const html = bundle["index.html"];
-        if (html?.type !== "asset") return;
-        let source = String(html.source);
-        for (const [file, asset] of Object.entries(bundle)) {
-          if (asset.type === "chunk" && asset.isEntry) {
-            source = source.replace(
-              /<script type="module"[^>]*src="[^"]+"[^>]*><\/script>/,
-              () =>
-                '<script type="module">' +
-                asset.code.replace(/<\/script/gi, "<\\/script") +
-                "</script>",
-            );
-            delete bundle[file];
+      generateBundle: {
+        // Let Vite resolve dynamic imports before embedding the single entry.
+        order: "post",
+        handler(_, bundle) {
+          const html = bundle["index.html"];
+          if (html?.type !== "asset") return;
+          let source = String(html.source);
+          for (const [file, asset] of Object.entries(bundle)) {
+            if (asset.type === "chunk" && asset.isEntry) {
+              source = source.replace(
+                /<script type="module"[^>]*src="[^"]+"[^>]*><\/script>/,
+                () =>
+                  '<script type="module">' +
+                  asset.code.replace(/<\/script/gi, "<\\/script") +
+                  "</script>",
+              );
+              delete bundle[file];
+            }
+            if (asset.type === "asset" && file.endsWith(".css")) {
+              source = source.replace(
+                /<link rel="stylesheet"[^>]*href="[^"]+\.css"[^>]*>/,
+                () => "<style>" + asset.source + "</style>",
+              );
+              delete bundle[file];
+            }
           }
-          if (asset.type === "asset" && file.endsWith(".css")) {
-            source = source.replace(
-              /<link rel="stylesheet"[^>]*href="[^"]+\.css"[^>]*>/,
-              () => "<style>" + asset.source + "</style>",
-            );
-            delete bundle[file];
-          }
-        }
-        html.source = source;
+          html.source = source;
+        },
       },
     },
   ] : [prerenderDesk()],

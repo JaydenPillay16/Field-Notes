@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { chromium } from "@playwright/test";
 import { fresh, makeRun, questions } from "./state.ts";
-import { lessons } from "./lessons.ts";
+import { domains, guide, lessons } from "./lessons.ts";
+import { recallScenarios } from "./cheat-sheet-practice.ts";
 import { resources } from "./resources.ts";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -152,7 +153,37 @@ try {
   assert.equal(await p.getByRole("link", { name: "Resume timed mock" }).count(), 0);
   assert.equal((await state()).runs[1].done, true);
   await nav("Cheat sheet");
-  await p.getByRole("heading", { name: "Three common mistakes" }).waitFor();
+  await p.getByRole("heading", { name: "Five-minute review" }).waitFor();
+  const sheet = p.locator(".ccdv-sheet");
+  assert.equal(await sheet.getByRole("link", { name: /^Review lesson on / }).count(), lessons.length);
+  for (const domain of domains) await sheet.getByRole("heading", { name: domain, exact: true }).waitFor();
+  assert.equal(await sheet.getByRole("link", { name: /official sample questions/ }).getAttribute("href"), `${guide}#page=9`);
+  const sheetIndex = sheet.getByRole("navigation", { name: "Cheat sheet sections" });
+  await sheetIndex.getByRole("button", { name: "Recall practice" }).press("Enter");
+  await p.waitForFunction(() => document.activeElement.id === "ccdv-recall");
+  const reveal = sheet.getByRole("button", { name: /^Reveal answer for / });
+  assert.equal(await reveal.count(), recallScenarios.length);
+  const firstAnswer = sheet.getByText(recallScenarios[0].answer, { exact: true });
+  assert.equal(await firstAnswer.isVisible(), false);
+  await reveal.first().press("Enter");
+  await firstAnswer.waitFor();
+  await sheet.getByRole("button", { name: /^Hide answer for / }).press("Enter");
+  assert.equal(await firstAnswer.isVisible(), false);
+  await p.emulateMedia({ media: "print" });
+  assert.equal(await firstAnswer.isVisible(), true);
+  assert.equal(await sheetIndex.isVisible(), false);
+  await p.emulateMedia({ media: "screen" });
+  for (const width of [320, 390]) {
+    await p.setViewportSize({ width, height: 844 });
+    const jump = sheet.getByRole("combobox", { name: "Jump to a cheat sheet section" });
+    await jump.selectOption("integration");
+    await p.waitForFunction(() => document.activeElement.id === "ccdv-integration");
+    assert.ok(await sheet.evaluate((element) => element.scrollWidth <= element.clientWidth));
+  }
+  await p.setViewportSize({ width: 1440, height: 1000 });
+  const lessonLink = sheet.getByRole("link", { name: `Review lesson on ${lessons[0].title}`, exact: true });
+  await lessonLink.click();
+  await p.getByRole("heading", { name: lessons[0].title, exact: true }).waitFor();
   await p.getByRole("link", { name: "Backup", exact: true }).click();
   if (new URL(url).protocol === "file:") {
     await p.getByText("Cloud backup is available on hosted Fieldnotes.", { exact: false }).waitFor();
@@ -253,7 +284,7 @@ try {
   await p.waitForFunction(() => document.activeElement.id === "round-review-title");
   assert.deepEqual(errors, []);
   console.log(
-    "Browser checks passed for responsive layouts, the agent loop, lesson review, flashcard order, the exam date, all ten practice questions, mock expiry, resources, and file backup.",
+    "Browser checks passed for responsive layouts, the agent loop, lesson review, flashcard order, the exam date, all ten practice questions, mock expiry, the cheat sheet, resources, and file backup.",
   );
 } finally {
   await b.close();
