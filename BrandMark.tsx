@@ -1,14 +1,15 @@
 export default function BrandMark() {
   return (
-    <svg className="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
-      <rect className="brand-ground" width="48" height="48" rx="14" />
+    <svg className="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+      <rect width="40" height="40" rx="10" fill="currentColor" />
       <path
-        className="brand-pages"
-        d="M9 14c5-1 10 0 15 3 5-3 10-4 15-3v18c-5-1-10 0-15 3-5-3-10-4-15-3V14Z"
+        d="M10 13c4-1 7 0 10 2 3-2 6-3 10-2v14c-4-1-7 0-10 2-3-2-6-3-10-2V13Z"
+        fill="none"
+        stroke="#f9eed7"
+        strokeWidth="1.6"
+        strokeLinejoin="round"
       />
-      <path className="brand-fold" d="M24 17v18" />
-      <path className="brand-route" pathLength="1" d="m14 25 5-3 7 5 7-7" />
-      <circle className="brand-waypoint" cx="33" cy="20" r="2.5" />
+      <path d="M20 29v-9m0 2c1-4 4-4 6-4-1 3-3 4-6 4Z" fill="none" stroke="#dfbb79" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }

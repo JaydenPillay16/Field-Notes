@@ -96,9 +96,7 @@ export default function Terrain({ step }: { step: number }) {
         <g transform={`translate(${x} ${y})`} key={i} data-active={step === i}>
           <circle r="19" className="map-halo" />
           <circle r="13" className="map-pin" />
-          <text y="4" className="map-text" textAnchor="middle">
-            {i + 1}
-          </text>
+          <circle r="3" fill="currentColor" />
         </g>
       ))}
       <g transform="translate(323 142)" fill="none" stroke="currentColor">

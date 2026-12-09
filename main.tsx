@@ -1,5 +1,6 @@
 import Primer from "./Primer";
 import BrandMark from "./BrandMark";
+import StudyDesk from "./StudyDesk";
 import { resources } from "./resources";
 import { annotations } from "./annotations";
 import React, { useEffect, useRef, useState } from "react";
@@ -7,32 +8,24 @@ import { createRoot } from "react-dom/client";
 import {
   BookOpen,
   NotebookPen,
-  House,
-  NotebookTabs,
   Library,
   Layers,
   ClipboardCheck,
-  ListChecks,
-  BookMarked,
-  BookText,
   Compass,
   Clock3,
   Check,
   Menu,
   X,
-  Flag,
-  RotateCcw,
   Download,
   Upload,
   Play,
-  PanelLeft,
   GraduationCap,
   FileText,
 } from "lucide-react";
 import "@fontsource-variable/source-sans-3/index.css";
 import "@fontsource/ibm-plex-mono/latin-400.css";
 import "./style.css";
-import Terrain, { loopSteps } from "./Terrain";
+import "./herbarium.css";
 import { lessons, domains, weights, starterCards, guide } from "./lessons";
 import {
   fresh,
@@ -53,18 +46,6 @@ const pages = [
   "Resources",
 ] as const;
 type Page = (typeof pages)[number];
-const icons = [
-  House,
-  NotebookTabs,
-  Layers,
-  ListChecks,
-  BookText,
-  Compass,
-];
-const focusDomains = weights
-  .map((weight, index) => ({ weight, index }))
-  .sort((a, b) => b.weight - a.weight)
-  .slice(0, 3);
 const key = "fieldnotes.ccdv.v1";
 function load() {
   try {
@@ -127,7 +108,6 @@ function App() {
       .filter((v) => v.count)
       .sort((a, b) => a.sum / a.count - b.sum / b.count);
   const completed = Object.entries(s.checks).filter(([, v]) => v === 0).length,
-    next = lessons.find((l) => s.checks[l.id] !== 0),
     review = tested.find((v) => v.sum < v.count),
     cards = [
       ...starterCards.map(([front, back], id) => ({ id, front, back })),
@@ -179,75 +159,67 @@ function App() {
     if (file.current) file.current.value = "";
   }
   return (
-    <div className="shell">
-      <a className="skip-link" href="#main-content">
-        Skip to content
-      </a>
-      <button
-        className="mobile-bar"
-        onClick={() => menu(!mobile)}
-        aria-expanded={mobile}
-        aria-controls="study-navigation"
-      >
-        <BrandMark /> Fieldnotes {mobile ? <X /> : <Menu />}
-      </button>
-      <aside
-        id="study-navigation"
-        className={mobile ? "sidebar shown" : "sidebar"}
-      >
-        <button
-          className="brand"
-          onClick={() => goto("Study desk")}
-          aria-label="Fieldnotes home"
-        >
-          <BrandMark />
-          Fieldnotes
-        </button>
-        <nav aria-label="Main navigation">
-          {pages.map((v, i) => {
-            const I = icons[i];
-            return (
-              <button
-                key={v}
-                aria-current={v === page ? "page" : undefined}
-                className={v === page ? "active" : ""}
-                onClick={() => goto(v)}
-              >
-                <span className="nav-icon">
-                  <I aria-hidden="true" size={19} strokeWidth={1.8} />
-                </span>
-                {v}
-              </button>
-            );
-          })}
-        </nav>
-        <button
-          className="quiet backup"
-          onClick={() => {
-            settings(!backup);
+    <div className="fieldnotes-app">
+      <a className="skip-link" href="#main-content">Skip to content</a>
+      <header
+        className="fieldnotes-header"
+        onKeyDown={(event) => {
+          if (event.key === "Escape" && mobile) {
             menu(false);
-          }}
-        >
-          <PanelLeft size={16} />
-          Progress backup
-        </button>
-      </aside>
-      <main id="main-content" tabIndex={-1}>
-        <div className="utility">
-          <span>Claude Developer Foundations</span>
-          <span className="exam-date">
-            <span className="deadline-icon"><Flag aria-hidden="true" size={14} strokeWidth={2} /></span>{" "}
-            <time
-              dateTime="2026-12-31"
-              aria-label="Exam deadline, 31 December 2026"
+            event.currentTarget.querySelector<HTMLButtonElement>(".fieldnotes-menu")?.focus();
+          }
+        }}
+      >
+        <div className="fieldnotes-header-inner">
+          <button className="fieldnotes-brand" onClick={() => goto("Study desk")} aria-label="Fieldnotes home">
+            <BrandMark />
+            <span>Fieldnotes</span>
+          </button>
+          <button
+            className="fieldnotes-menu"
+            aria-label={mobile ? "Close navigation" : "Open navigation"}
+            aria-expanded={mobile}
+            aria-controls="study-navigation"
+            onClick={() => menu(!mobile)}
+          >
+            {mobile ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
+          </button>
+          <nav
+            id="study-navigation"
+            className={mobile ? "fieldnotes-nav is-open" : "fieldnotes-nav"}
+            aria-label="Main navigation"
+          >
+            {pages.map((entry) => (
+              <button
+                key={entry}
+                aria-current={entry === page ? "page" : undefined}
+                onClick={() => {
+                  if (entry === "Syllabus") domain(-1);
+                  goto(entry);
+                }}
+              >
+                {entry}
+              </button>
+            ))}
+            <button
+              className="fieldnotes-backup"
+              aria-label="Progress backup"
+              aria-expanded={backup}
+              aria-controls="progress-backup"
+              onClick={() => {
+                settings(!backup);
+                menu(false);
+              }}
             >
-              31 December 2026
-            </time>
-            <span className="exam-days">{daysToExam} days away</span>
-          </span>
+              <Download size={18} aria-hidden="true" />
+              <span>Backup</span>
+            </button>
+          </nav>
         </div>
+      </header>
+      <main id="main-content" tabIndex={-1} className={page === "Study desk" ? "fieldnotes-desk" : "fieldnotes-page"}>
         {backup && (
-          <section className="backupbox">
+          <section className="backupbox" id="progress-backup">
             <h2>Progress backup</h2>
             <p>
               Your progress is saved in this browser. Export a copy to move it
@@ -274,199 +246,35 @@ function App() {
             {notice} <button onClick={() => msg("")}>Dismiss</button>
           </p>
         )}
-        <header className="pagehead">
-          <h1 tabIndex={-1} ref={heading}>
-            {lessonOpen
-              ? current.title
-              : page === "Practice" && runId !== null
-                ? s.runs[runId].mock
-                  ? "Timed mock"
-                  : "Practice round"
-                : page === "Study desk"
-                  ? "Your study desk"
+        {page === "Study desk" ? (
+          <StudyDesk
+            heading={heading}
+            current={current}
+            resumePractice={active >= 0}
+            due={due.length}
+            completed={completed}
+            daysToExam={daysToExam}
+            reviewDomain={review?.i}
+            mapStep={mapStep}
+            setMapStep={setMapStep}
+            resume={() => (active >= 0 ? take(active) : read(s.lesson))}
+            openDomain={(index) => {
+              domain(index);
+              goto("Syllabus");
+            }}
+            openTool={goto}
+          />
+        ) : (
+          <header className="pagehead">
+            <h1 tabIndex={-1} ref={heading}>
+              {lessonOpen
+                ? current.title
+                : page === "Practice" && runId !== null
+                  ? s.runs[runId].mock ? "Timed mock" : "Practice round"
                   : page}
-          </h1>
-          <p>
-            {lessonOpen
-              ? domains[current.d]
-              : {
-                  "Study desk":
-                    "Pick up where you left off in your certification field guide.",
-                  Syllabus:
-                    "Eight domains, 24 objectives. Choose a lesson to study.",
-                  Flashcards:
-                    "Recall the answer, reveal it, then choose when to review.",
-                  Practice: "Build confidence one scenario at a time.",
-                  "Cheat sheet":
-                    "Your five-minute review before a practice round.",
-                  Resources:
-                    "Official guides and videos, selected for the topics you’re studying.",
-                }[page]}
-          </p>
-        </header>
-        {page === "Study desk" && (
-          <>
-            <section className="hero">
-              <div className="hero-copy">
-                <h2>{active >= 0 ? "Resume your practice" : current.title}</h2>
-                <span className="hero-meta">
-                  {active >= 0 ? "Practice in progress" : domains[current.d]}
-                </span>
-                <p>
-                  {active >= 0
-                    ? "Your answers are saved. Continue from the question you last saw."
-                    : current.id === 1
-                      ? "Follow a tool call from decision to result, and learn how an agent knows when to stop."
-                      : current.body.split(". ")[0] + "."}
-                </p>
-                <button
-                  className="primary"
-                  onClick={() => (active >= 0 ? take(active) : read(s.lesson))}
-                >
-                  <BookOpen aria-hidden="true" size={17} />
-                  {active >= 0 ? "Continue practice" : "Continue lesson"}
-                </button>
-              </div>
-              <div
-                className="map-art"
-                role="group"
-                aria-label="Explore the agent loop"
-              >
-                <Terrain step={mapStep} />
-                <div className="map-controls">
-                  {(active >= 0 || current.id !== 1) && (
-                    <p className="map-title">Explore the agent loop</p>
-                  )}
-                  <div className="map-switch">
-                    {loopSteps.map(([name], i) => (
-                      <button
-                        key={name}
-                        aria-pressed={i === mapStep}
-                        onClick={() => setMapStep(i)}
-                      >
-                        <span aria-hidden="true">{i + 1}</span>
-                        {name}
-                      </button>
-                    ))}
-                  </div>
-                  <p className="map-note" aria-live="polite">
-                    {loopSteps[mapStep][1]}
-                  </p>
-                </div>
-              </div>
-            </section>
-            <div className="sectionhead">
-              <h2>Study tools</h2>
-            </div>
-            <div className="tools">
-              {(
-                [
-                  [
-                    Layers,
-                    "Flashcards",
-                    due.length + " cards ready for review",
-                    "peach",
-                  ],
-                  [
-                    ClipboardCheck,
-                    "Practice",
-                    "10 questions per round",
-                    "lavender",
-                  ],
-                  [BookMarked, "Cheat sheet", "5-minute exam review", "honey"],
-                ] as const
-              ).map(([I, t, sub, c], index) => (
-                <button className={"tool " + c} key={t} onClick={() => goto(t)}>
-                  <span className="tool-number" aria-hidden="true">0{index + 1}</span>
-                  <span className="iconbox">
-                    <I aria-hidden="true" size={24} strokeWidth={1.8} />
-                  </span>
-                  <strong>{t}</strong>
-                  <span>{sub}</span>
-                </button>
-              ))}
-            </div>
-            <div className="desk-overview">
-              <section className="desk-panel">
-                <div className="sectionhead">
-                  <h2>Highest-weighted domains</h2>
-                  <button
-                    className="quiet"
-                    onClick={() => {
-                      domain(-1);
-                      goto("Syllabus");
-                    }}
-                  >
-                    View all domains
-                  </button>
-                </div>
-                {focusDomains.map(({ index, weight }) => (
-                  <button
-                    className="domainrow"
-                    key={index}
-                    onClick={() => {
-                      goto("Syllabus");
-                      domain(index);
-                    }}
-                  >
-                    <span className="num">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-                    <strong>{domains[index]}</strong>
-                    <span className="domain-meter" aria-hidden="true">
-                      <i style={{ width: `${weight * 4}%` }} />
-                    </span>
-                    <span
-                      className="domain-weight"
-                      aria-label={`${weight}% of exam`}
-                    >
-                      {weight}%
-                    </span>
-                  </button>
-                ))}
-              </section>
-              <section className="desk-panel progress-panel">
-                <h2>Your progress</h2>
-                <div className="progress-total">
-                  <div className="progress-ring" style={{ "--progress": `${Math.round((100 * completed) / lessons.length)}%` } as React.CSSProperties}>
-                    <span>{completed}</span>
-                  </div>
-                  <div className="progress-summary">
-                    <strong>{completed} <span>/ {lessons.length}</span></strong>
-                    objectives checked
-                  </div>
-                </div>
-                <progress
-                  aria-label="Objectives checked"
-                  value={completed}
-                  max={lessons.length}
-                />
-                {next && (
-                  <button
-                    className="progress-link"
-                    onClick={() => read(next.id)}
-                  >
-                    <BookOpen aria-hidden="true" />{" "}
-                    <span>
-                      Next objective<strong>{next.title}</strong>
-                    </span>
-                  </button>
-                )}
-                {review && (
-                  <button
-                    className="progress-link"
-                    onClick={() => read(review.i)}
-                  >
-                    <RotateCcw aria-hidden="true" />{" "}
-                    <span>
-                      Review this topic
-                      <strong>{lessons[review.i].title}</strong>
-                    </span>
-                  </button>
-                )}
-              </section>
-            </div>
-          </>
+            </h1>
+            {lessonOpen && <p>{domains[current.d]}</p>}
+          </header>
         )}
         {page === "Syllabus" &&
           (lessonOpen ? (
@@ -694,7 +502,6 @@ function Lesson({
         <div className="steps">
           {l.steps.map((v, i) => (
             <button key={v} aria-pressed={step === i} onClick={() => go(i)}>
-              <small>{i + 1}</small>
               {v}
             </button>
           ))}
@@ -736,6 +543,7 @@ function Lesson({
       ))}
       {choice !== undefined && (
         <div
+          key={choice}
           role="status"
           className="feedback"
           data-result={choice === 0 ? "correct" : "incorrect"}
@@ -773,7 +581,8 @@ function Cards({
   const [queue, queueSet] = useState(() =>
       cards.filter((c) => (s.due[c.id] || 0) <= Date.now()).map((c) => c.id),
     ),
-    [show, flip] = useState(false);
+    [show, flip] = useState(false),
+    [confirmation, confirmReview] = useState("");
   const c = cards.find((x) => x.id === queue[0]);
   function rate(days: number) {
     if (!c) return;
@@ -783,15 +592,23 @@ function Cards({
     }));
     queueSet(days ? queue.slice(1) : [...queue.slice(1), c.id]);
     flip(false);
+    confirmReview(
+      days === 0 ? "Card moved to the end of the queue."
+        : days === 1 ? "Scheduled for tomorrow."
+        : "Scheduled for next week.",
+    );
   }
   return c ? (
     <div className="reading">
+      <div className="flash-confirmation" role="status">
+        {confirmation && <span key={queue.join(",")}>{confirmation}</span>}
+      </div>
       <div className="flash">
         <Layers />
         <span>{queue.length} in this review</span>
         <h2>{c.front}</h2>
         {show ? (
-          <p className="reveal">{c.back}</p>
+          <p className="reveal" aria-live="polite">{c.back}</p>
         ) : (
           <button className="cream" onClick={() => flip(true)}>
             Reveal answer
@@ -807,11 +624,14 @@ function Cards({
       )}
     </div>
   ) : (
-    <section className="panel">
-      <Check />
+    <section className="panel flash-complete" role="status">
+      <Check aria-hidden="true" />
       <h2>Review complete</h2>
       <p>Your next review dates are saved.</p>
-      <button onClick={() => queueSet(cards.map((x) => x.id))}>
+      <button onClick={() => {
+        confirmReview("");
+        queueSet(cards.map((x) => x.id));
+      }}>
         Review all cards
       </button>
     </section>
@@ -1003,14 +823,14 @@ function Quiz({
               {score < 1 && (
                 <>
                   <p>
-                    Missing:{" "}
+                    <strong>Missing:</strong>{" "}
                     {q.key
                       .filter((k) => !ans.includes(k))
                       .map((k) => q.options[k])
                       .join(" / ")}
                   </p>
                   <p>
-                    Incorrect selection:{" "}
+                    <strong>Incorrect selection:</strong>{" "}
                     {ans
                       .filter((k) => !q.key.includes(k))
                       .map((k) => q.options[k])
