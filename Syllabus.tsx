@@ -1,7 +1,6 @@
 import { useRef } from "react";
-import { Check } from "lucide-react";
 import Primer from "./Primer";
-import StudyIcon from "./StudyIcon";
+import { LessonIcon, StudyGlyph } from "./StudyIcon";
 import { domains, lessons, weights } from "./lessons";
 import { destination, followStudyLink } from "./study-navigation";
 import type { State } from "./state";
@@ -102,11 +101,11 @@ export default function Syllabus({ state, domain, search, onDomain, onSearch, on
                       data-current={current}
                       onClick={(event) => followStudyLink(event, () => onLesson(lesson.id))}
                     >
-                      <StudyIcon kind="book" className="study-icon--compact" />
+                      <LessonIcon lesson={lesson} />
                       <strong>{lesson.title}</strong>
                       {(checked || current) && (
                         <span className="chapter-status" data-checked={checked}>
-                          {checked && <Check size={15} aria-hidden="true" />}
+                          {checked && <StudyGlyph kind="check" size={15} />}
                           {checked ? "Checked" : "Current lesson"}
                         </span>
                       )}

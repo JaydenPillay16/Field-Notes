@@ -1,3 +1,5 @@
+import { StudyGlyph } from "./StudyIcon";
+
 const ridge = "M-58-12C-50-47-22-55 2-48S48-31 57-9C70 23 42 52 14 55S-66 29-58-12Z";
 const rings = [0.31, 0.47, 0.63, 0.8, 1, 1.22, 1.45, 1.72, 2];
 const routeToTool = "M65 169C91 132 142 156 160 115";
@@ -8,11 +10,11 @@ export type LoopStep = (typeof loopSteps)[number];
 
 export default function Terrain({ step, denied }: { step: LoopStep; denied: boolean }) {
   const waypoints = [
-    { x: 65, y: 169, label: "Decide", active: step === "Decide" },
-    { x: 160, y: 115, label: "Act", active: step === "Act" },
-    { x: 252, y: 57, label: "Answer", active: step === "Observe" && !denied },
-    { x: 270, y: 166, label: "Clarify", active: step === "Observe" && denied },
-  ];
+    { x: 65, y: 169, label: "Decide", icon: "architecture", active: step === "Decide" },
+    { x: 160, y: 115, label: "Act", icon: "tool", active: step === "Act" },
+    { x: 252, y: 57, label: "Answer", icon: "check", active: step === "Observe" && !denied },
+    { x: 270, y: 166, label: "Clarify", icon: "messages", active: step === "Observe" && denied },
+  ] as const;
   const routes = [
     { path: routeToTool, travelled: step !== "Decide", blocked: false },
     { path: routeToAnswer, travelled: step === "Observe" && !denied, blocked: false },
@@ -51,11 +53,11 @@ export default function Terrain({ step, denied }: { step: LoopStep; denied: bool
           <path d={path} className="trail-progress" pathLength={1} strokeDasharray={1} strokeDashoffset={travelled ? 0 : 1} />
         </g>
       ))}
-      {waypoints.map(({ x, y, label, active }) => (
+      {waypoints.map(({ x, y, label, icon, active }) => (
         <g transform={`translate(${x} ${y})`} key={label} data-active={active} data-stage={label}>
           <circle r="19" className="map-halo" />
           <circle r="13" className="map-pin" />
-          <circle r="3" className="map-center" />
+          <g className="map-symbol" transform="translate(-9 -9)"><StudyGlyph kind={icon} /></g>
           <text x="0" y="30" textAnchor="middle" className="map-stage">{label}</text>
         </g>
       ))}

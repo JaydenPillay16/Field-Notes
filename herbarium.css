@@ -320,58 +320,52 @@ main.fieldnotes-page {
   padding-left: clamp(1.25rem, 3vw, 2.5rem);
 }
 
-/* Original botanical study marks. */
+.study-glyph {
+  display: inline-block;
+  flex: none;
+  vertical-align: middle;
+}
+
+.study-glyph__line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.study-glyph__inlay { fill: var(--icon-inlay, currentColor); opacity: var(--inlay-opacity, .17); }
+
 .study-icon {
-  --icon-ink: #254b39;
-  --icon-ground: #d5e5ca;
-  --icon-accent: #e4b85d;
-  position: relative;
+  --icon-ink: #244c3c;
+  --icon-ground: #e7eee1;
+  --icon-edge: #ccd9c8;
+  --icon-inlay: #9cb98f;
+  --inlay-opacity: .72;
   display: inline-grid;
   flex: none;
   place-items: center;
-  width: 42px;
-  height: 42px;
-  border-radius: 13px;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--icon-edge);
+  border-radius: 12px;
   background: var(--icon-ground);
   color: var(--icon-ink);
-  isolation: isolate;
-  overflow: hidden;
-  transition: background-color 220ms ease, transform 220ms var(--reveal-ease);
+  box-shadow: inset 0 1px rgb(255 255 255 / 54%);
 }
-.study-icon::before {
-  content: "";
-  position: absolute;
-  right: -8px;
-  bottom: -11px;
-  width: 31px;
-  height: 31px;
-  border-radius: 50%;
-  background: var(--icon-accent);
-  z-index: 0;
-}
-.study-icon svg { position: relative; z-index: 1; width: 28px; height: 28px; }
-.study-icon__line,
-.study-icon__detail { stroke: #254b39; stroke-linecap: round; stroke-linejoin: round; }
-.study-icon__line { stroke-width: 1.75; }
-.study-icon__detail { stroke-width: 1.5; }
-.study-icon__fill { fill: #dce7d2; }
-.study-icon__fill-soft { fill: #f7f0df; }
-.study-icon__accent { fill: #dcae51; }
-.study-icon--compact { width: 29px; height: 29px; border-radius: 9px; }
-.study-icon--compact svg { width: 20px; height: 20px; }
-.study-icon--compact::before { width: 21px; height: 21px; right: -7px; bottom: -8px; }
-.study-icon--brain { --icon-ground: #e4d9c8; --icon-accent: #f0ad91; --icon-ink: #6a352b; }
-.study-icon--practice { --icon-ground: #f0d4c5; --icon-accent: #e9b65d; --icon-ink: #723b2b; }
-.study-icon--layers { --icon-ground: #dce5d1; --icon-accent: #d9ba72; }
-.desk-tool:hover .study-icon { transform: translateY(-3px) rotate(-4deg); }
-.desk-tool:focus-visible .study-icon { transform: translateY(-3px); }
-.desk-tool.recall .study-icon { width: 52px; height: 52px; margin-bottom: .55rem; }
-.desk-tool.recall .study-icon svg { width: 34px; height: 34px; }
-.herbarium-resume > .study-icon { --icon-ground: #ecd29b; --icon-accent: #b8d0a7; --icon-ink: #193b31; }
-.practice-mode .iconbox .study-icon { width: 40px; height: 40px; }
+.study-icon > .study-glyph { width: 25px; height: 25px; }
+.study-icon--compact { width: 36px; height: 36px; border-radius: 10px; }
+.study-icon--compact > .study-glyph { width: 22px; height: 22px; }
+.study-icon[data-tone="wheat"] { --icon-ground: #f6edda; --icon-edge: #e4d6b5; --icon-ink: #5e4826; --icon-inlay: #d7ae62; }
+.study-icon[data-tone="clay"] { --icon-ground: #f5e8de; --icon-edge: #e4cfc0; --icon-ink: #784236; --icon-inlay: #d7a68d; }
+.study-icon[data-tone="mist"] { --icon-ground: #e6efeb; --icon-edge: #ccdad5; --icon-ink: #285350; --icon-inlay: #a0c0b4; }
+.desk-tool.recall .study-icon { width: 52px; height: 52px; margin-bottom: .35rem; }
+.desk-tool.recall .study-icon > .study-glyph { width: 30px; height: 30px; }
 .flash > .study-icon { margin-bottom: 1rem; }
-@media (prefers-reduced-motion: reduce) {
-  .study-icon { transition: none; }
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .study-icon { transition: transform 170ms var(--reveal-ease); }
+  :is(.desk-tool, .chapter-lesson, .resource-list a):is(:hover, :focus-visible) > .study-icon { transform: translateY(-2px); }
 }
 
 .desk-reading-grid {
@@ -455,7 +449,8 @@ main.fieldnotes-page {
 .desk-loop .trail { stroke: #688271; }
 .desk-loop .trail-progress { stroke: #80512b; }
 .desk-loop [data-blocked="true"] .trail-progress { stroke: #9a432f; }
-.desk-loop .map-center { fill: #315a45; }
+.desk-loop .map-symbol { color: #315a45; }
+.desk-loop [data-active="true"] .map-symbol { color: #623a1e; }
 .desk-loop .map-stage { fill: #254635; font: 700 .87rem var(--body); }
 .desk-loop [data-active="true"] .map-stage { fill: #623a1e; }
 .desk-loop [data-stage="Clarify"][data-active="true"] .map-pin { fill: #f1d0bd; }
@@ -621,8 +616,4 @@ main.fieldnotes-page {
   .desk-tool > span:last-child { grid-column: 2; }
   .desk-tool.recall { grid-row: auto; min-height: 100px; }
   .credential-card { grid-template-columns: 1fr; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .desk-tool:is(:hover, :focus-visible) .study-icon { transform: none; }
 }

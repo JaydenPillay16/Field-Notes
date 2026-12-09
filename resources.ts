@@ -1,6 +1,51 @@
-type Resource = { title: string; why: string; url: string; domains: number[]; video?: true };
+type Resource = {
+  title: string;
+  why: string;
+  url: string;
+  domains: readonly number[];
+  video?: true;
+  feature?: {
+    label: "Watch first" | "Quick review";
+    channel: string;
+    published: string;
+    date: string;
+    engagement: string;
+  };
+};
+
+export const featuredVideos = [
+  {
+    title: "Claude Certified Developer Foundations (CCDV-F) Certification Course",
+    why: "Start here for chapter-by-chapter instruction and hands-on demos across the exam topics.",
+    url: "https://www.youtube.com/watch?v=C_1QKZAcJjk",
+    domains: [],
+    video: true,
+    feature: {
+      label: "Watch first",
+      channel: "freeCodeCamp.org · Course by ExamPro",
+      published: "21 Sep 2026",
+      date: "2026-09-21",
+      engagement: "443K views · 4,325 likes · 168 comments",
+    },
+  },
+  {
+    title: "Full Claude Certified Developer Exam Prep in 1 Hour",
+    why: "Use this Hindi/Hinglish overview for a fast refresher with practice questions.",
+    url: "https://www.youtube.com/watch?v=87z1JRePCAw",
+    domains: [],
+    video: true,
+    feature: {
+      label: "Quick review",
+      channel: "SquareBrackets",
+      published: "14 Sep 2026",
+      date: "2026-09-14",
+      engagement: "47K views · 328 likes · 19 comments",
+    },
+  },
+] as const satisfies readonly Resource[];
 
 export const resources: Resource[] = [
+  ...featuredVideos,
   {
     title: "Building effective agents",
     why: "Compare fixed workflows with agents that choose their next action.",

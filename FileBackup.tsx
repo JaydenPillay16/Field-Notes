@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import { Download, Upload } from "lucide-react";
+import { StudyGlyph } from "./StudyIcon";
 import ProgressSummary from "./ProgressSummary";
 import { valid, type State } from "./state";
 
@@ -43,8 +43,8 @@ export default function FileBackup({ state, restore }: { state: State; restore: 
       <h2 id="file-backup-title">File backup</h2>
       <p>Save a copy of your progress or bring it to another device.</p>
       <div className="account-actions">
-        <button className="primary" type="button" onClick={download}><Download size={18} aria-hidden="true" /> Export backup</button>
-        <button type="button" ref={chooser} onClick={() => input.current?.click()}><Upload size={18} aria-hidden="true" /> Choose backup file</button>
+        <button className="primary" type="button" onClick={download}><StudyGlyph kind="export" /> Export backup</button>
+        <button type="button" ref={chooser} onClick={() => input.current?.click()}><StudyGlyph kind="import" /> Choose backup file</button>
       </div>
       <input hidden type="file" ref={input} accept=".json,application/json" onChange={(event) => {
         const file = event.currentTarget.files?.[0];

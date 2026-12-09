@@ -103,7 +103,7 @@ export default function RoundReview({ run, heading, read, again }: Props) {
     <section className="round-review" aria-labelledby="round-review-title">
       <div className="round-summary">
         <div>
-          <StudyIcon kind="practice" />
+          <StudyIcon kind="complete" />
           <h2 id="round-review-title" tabIndex={-1} ref={heading}>Round complete</h2>
           <p>Practice accuracy across {round.scored.length} scored scenarios.</p>
           <dl className="round-breakdown">

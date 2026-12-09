@@ -2,7 +2,7 @@ import Syllabus from "./Syllabus";
 import BrandMark from "./BrandMark";
 import StudyDesk from "./StudyDesk";
 import NavTabs from "./NavTabs";
-import StudyIcon from "./StudyIcon";
+import StudyIcon, { StudyGlyph } from "./StudyIcon";
 import Account from "./Account";
 import FileBackup from "./FileBackup";
 import ResourceLibrary from "./ResourceLibrary";
@@ -11,16 +11,6 @@ import type { HeroImages } from "./hero-images";
 import { useAutomaticBackup } from "./use-automatic-backup";
 import { annotations } from "./annotations";
 import React, { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import {
-  BookOpen,
-  NotebookPen,
-  Library,
-  Compass,
-  Check,
-  Menu,
-  X,
-  Download,
-} from "lucide-react";
 import { lessons, domains, starterCards, guide } from "./lessons";
 import {
   fresh,
@@ -257,7 +247,7 @@ export default function App({ heroImages, requestedMenu = false }: { heroImages?
             aria-controls="study-navigation"
             onClick={() => menu(!mobile)}
           >
-            {mobile ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
+            <StudyGlyph kind={mobile ? "close" : "menu"} size={21} />
           </button>
           <div className={mobile ? "fieldnotes-nav-wrap is-open" : "fieldnotes-nav-wrap"}>
             <NavTabs
@@ -277,7 +267,7 @@ export default function App({ heroImages, requestedMenu = false }: { heroImages?
               aria-current={page === "Account" ? "page" : undefined}
               onClick={(event) => followStudyLink(event, () => goto("Account"))}
             >
-              <Download size={18} aria-hidden="true" />
+              <StudyGlyph kind="backup" />
               <span>Backup</span>
             </a>
           </div>
@@ -373,7 +363,7 @@ export default function App({ heroImages, requestedMenu = false }: { heroImages?
                     }
                     key={+m}
                   >
-                    <StudyIcon kind={m ? "practice" : "brain"} />
+                    <StudyIcon kind={m ? "timer" : "practice"} tone={m ? "wheat" : "fern"} />
                     <h2>{m ? "Timed mock" : "Ten-question challenge"}</h2>
                     <p>
                       {m
@@ -400,7 +390,7 @@ export default function App({ heroImages, requestedMenu = false }: { heroImages?
               ) : (
                 s.runs.map((r, i) => (
                   <button key={i} className="domainrow" onClick={() => take(i)}>
-                    <StudyIcon kind="practice" className="study-icon--compact" />
+                    <StudyIcon kind={r.mock ? "timer" : "practice"} tone={r.mock ? "wheat" : "fern"} compact />
                     <strong>
                       {r.mock ? "Timed mock" : "Practice round"} {i + 1}
                     </strong>
@@ -430,7 +420,7 @@ export default function App({ heroImages, requestedMenu = false }: { heroImages?
             />
           ))}
         <footer className="fieldnotes-footer">
-          <span><BookOpen size={15} aria-hidden="true" /> Fieldnotes</span>
+          <span><StudyGlyph kind="book" size={16} /> Fieldnotes</span>
           <span>Independent study guide for Claude Certified Developer – Foundations</span>
         </footer>
       </main>
@@ -451,7 +441,7 @@ function Lesson({
   return (
     <article className="reading lesson-reading">
       <button className="quiet" onClick={back}>
-        <Library size={16} />
+        <StudyGlyph kind="syllabus" size={17} />
         All lessons
       </button>
       <p className="lead">{l.body}</p>
@@ -471,7 +461,7 @@ function Lesson({
         </p>
       </div>
       <aside className="sticky">
-        <NotebookPen size={19} />
+        <StudyGlyph kind="prompt" size={19} />
         <span>
           <strong>Field note</strong>
           {l.choices[0]}.
@@ -509,7 +499,7 @@ function Lesson({
           className="feedback"
           data-result={choice === 0 ? "correct" : "incorrect"}
         >
-          <strong>{choice === 0 ? "Correct" : "Incorrect"}</strong>
+          <strong><StudyGlyph kind={choice === 0 ? "check" : "close"} size={16} />{choice === 0 ? "Correct" : "Incorrect"}</strong>
           <p>
             {l.id === 1
               ? "The harness checks the successful result and exits the loop. A maximum iteration count also bounds failed attempts."
@@ -577,7 +567,7 @@ function Cards({
         {confirmation && <span key={queue.join(",")}>{confirmation}</span>}
       </div>
       <section className="flash" aria-labelledby="flash-prompt">
-        <StudyIcon kind="layers" />
+        <StudyIcon kind="cards" tone="clay" />
         <h2 id="flash-prompt" tabIndex={-1} ref={prompt}>{c.front}</h2>
         {show ? (
           <p className="reveal" tabIndex={-1} ref={answer}>{c.back}</p>
@@ -600,7 +590,7 @@ function Cards({
     </div>
   ) : (
     <section className="panel flash-complete">
-      <Check aria-hidden="true" />
+      <StudyIcon kind="complete" />
       <h2 tabIndex={-1} ref={prompt}>Review complete</h2>
       <p role="status">Your next review dates are saved.</p>
       <button onClick={() => {
@@ -728,7 +718,7 @@ function Quiz({
           >
             <b>
               <span className={v.includes(i) ? "sr-only" : undefined}>{String.fromCharCode(65 + i)}</span>
-              {v.includes(i) && <Check size={16} aria-hidden="true" />}
+              {v.includes(i) && <StudyGlyph kind="check" size={16} />}
             </b>
             {o}
           </button>
@@ -754,7 +744,7 @@ function Quiz({
                 score === 1 ? "correct" : score === 0 ? "incorrect" : "partial"
               }
             >
-              <strong>{label(score)}</strong>
+              <strong><StudyGlyph kind={score === 1 ? "check" : score === 0 ? "close" : "partial"} size={16} />{label(score)}</strong>
               <p>{q.why}</p>
               {score < 1 && (
                 <>

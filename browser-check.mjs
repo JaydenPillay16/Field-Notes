@@ -3,7 +3,7 @@ import { chromium } from "@playwright/test";
 import { fresh, makeRun, questions } from "./state.ts";
 import { domains, guide, lessons } from "./lessons.ts";
 import { recallScenarios } from "./cheat-sheet-practice.ts";
-import { resources } from "./resources.ts";
+import { featuredVideos, resources } from "./resources.ts";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 const b = await chromium.launch({
@@ -28,6 +28,7 @@ try {
   await p.goto(url);
   await p.getByRole("heading", { name: "Your study desk" }).waitFor();
   await p.screenshot({ path: join(tmpdir(), "fieldnotes-desk.png") });
+  assert.deepEqual(await p.locator(".desk-tool [data-glyph]").evaluateAll((icons) => icons.map((icon) => icon.dataset.glyph)), ["cards", "practice", "reference"]);
   const map = p.getByRole("region", { name: "Follow the agent loop." });
   const observe = map.getByRole("button", { name: "Observe", exact: true });
   await observe.focus();
@@ -38,6 +39,16 @@ try {
   await map.getByRole("radio", { name: "Another customer" }).check();
   await map.getByText("Please provide an order from your account.").waitFor();
   assert.equal(await map.locator(".terrain [data-active=true]").getAttribute("data-stage"), "Clarify");
+  assert.equal(await map.locator(".terrain [data-active=true] [data-glyph]").getAttribute("data-glyph"), "messages");
+  await nav("Syllabus");
+  const lessonMarks = p.locator(".chapter-lesson [data-glyph]");
+  await lessonMarks.first().waitFor();
+  const marks = await lessonMarks.evaluateAll((icons) => icons.map((icon) => icon.getAttribute("data-glyph")));
+  assert.equal(marks.length, lessons.length);
+  assert.equal(new Set(marks).size, lessons.length);
+  assert.deepEqual(marks.slice(0, 3), ["architecture", "loop", "diagnose"]);
+  assert.equal(await lessonMarks.first().getAttribute("aria-hidden"), "true");
+  await home();
   await p
     .getByRole("button", { name: "Applications and Integration", exact: false })
     .click();
@@ -158,6 +169,8 @@ try {
   assert.equal(await sheet.getByRole("link", { name: /^Review lesson on / }).count(), lessons.length);
   for (const domain of domains) await sheet.getByRole("heading", { name: domain, exact: true }).waitFor();
   assert.equal(await sheet.getByRole("link", { name: /official sample questions/ }).getAttribute("href"), `${guide}#page=9`);
+  const studyVideos = sheet.getByRole("list", { name: "Recommended YouTube videos for the two-day plan" }).getByRole("link");
+  assert.deepEqual(await studyVideos.evaluateAll((links) => links.map((link) => link.href)), featuredVideos.map((item) => item.url));
   const sheetIndex = sheet.getByRole("navigation", { name: "Cheat sheet sections" });
   await sheetIndex.getByRole("button", { name: "Recall practice" }).press("Enter");
   await p.waitForFunction(() => document.activeElement.id === "ccdv-recall");
@@ -255,8 +268,14 @@ try {
   const domainPicker = p.getByRole("combobox", { name: "Exam domain" });
   const videoFilter = p.getByRole("button", { name: "YouTube", exact: true });
   assert.equal(await resourceLinks.count(), resources.length);
+  assert.equal(await resourceLinks.locator("[data-glyph=reference]").count(), resources.filter((item) => !item.video).length);
+  const featuredLinks = resourceLinks.filter({ has: p.locator(".resource-video-label") });
+  assert.deepEqual(await featuredLinks.evaluateAll((links) => links.map((link) => link.href)), featuredVideos.map((item) => item.url));
+  assert.equal(await resourceLinks.first().getAttribute("data-video-pick"), "Watch first");
   await videoFilter.click();
   assert.deepEqual(await resourceLinks.evaluateAll((links) => links.map((link) => link.href)), resources.filter((item) => item.video).map((item) => item.url));
+  assert.equal(await resourceLinks.locator("[data-glyph=video]").count(), resources.filter((item) => item.video).length);
+  assert.equal(await resourceLinks.first().getAttribute("href"), featuredVideos[0].url);
   await domainPicker.selectOption({ label: "Eval, Testing, and Debugging" });
   await p.getByRole("status").getByText("0 resources", { exact: true }).waitFor();
   await p.getByRole("button", { name: "See reading", exact: true }).click();

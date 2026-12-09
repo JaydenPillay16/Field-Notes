@@ -1,6 +1,5 @@
 import { useRef, useState } from "react";
-import { FileText, Play } from "lucide-react";
-import StudyIcon from "./StudyIcon";
+import StudyIcon, { StudyGlyph } from "./StudyIcon";
 import { domains, guide } from "./lessons";
 import { resources } from "./resources";
 
@@ -20,7 +19,7 @@ export default function ResourceLibrary({ domain, onDomain }: { domain: number; 
     <>
       <section className="resource-library" aria-label="Learning resources">
         <a className="resource-exam-guide" href={guide} target="_blank" rel="noreferrer">
-          <FileText size={17} aria-hidden="true" /> Official exam guide
+          <StudyGlyph kind="reference" size={17} /> Official exam guide
         </a>
         <div className="resource-controls">
           <label htmlFor="resource-domain">
@@ -37,18 +36,26 @@ export default function ResourceLibrary({ domain, onDomain }: { domain: number; 
           </div>
         </div>
         <p className="resource-count" role="status" tabIndex={-1} ref={count}>{entries.length} {entries.length === 1 ? "resource" : "resources"}</p>
+        {domain === -1 && format !== "reading" && (
+          <p className="resource-video-note">Both featured videos were recorded before the December exam update. Use the official guide above for current weights and pacing. YouTube engagement checked 9 Dec 2026.</p>
+        )}
         {entries.length > 0 ? (
           <div className="resource-list">
             {entries.map((item) => (
-              <a href={item.url} target="_blank" rel="noreferrer" key={item.url}>
-                <span className={"resource-icon" + (item.video ? " video-icon" : " document-icon")}>
-                  {item.video ? <Play aria-hidden="true" /> : <FileText aria-hidden="true" />}
-                </span>
+              <a href={item.url} target="_blank" rel="noreferrer" key={item.url} data-video-pick={item.feature?.label}>
+                <StudyIcon kind={item.video ? "video" : "reference"} tone={item.feature?.label === "Watch first" ? "wheat" : item.video ? "clay" : "fern"} compact />
                 <div>
+                  {item.feature && <span className="resource-video-label">{item.feature.label}</span>}
                   <strong>{item.title}</strong>
                   <p>{item.why}</p>
+                  {item.feature && (
+                    <small className="resource-video-meta">
+                      <span>YouTube · {item.feature.channel} · <time dateTime={item.feature.date}>{item.feature.published}</time></span>
+                      <span>{item.feature.engagement}</span>
+                    </small>
+                  )}
                 </div>
-                <span>{item.video ? "YouTube" : "Read"}</span>
+                {!item.feature && <span>{item.video ? "YouTube" : "Read"}</span>}
               </a>
             ))}
           </div>
@@ -61,7 +68,7 @@ export default function ResourceLibrary({ domain, onDomain }: { domain: number; 
         )}
       </section>
       <section className="credential-card resource-credential" aria-labelledby="credential-title">
-        <StudyIcon kind="practice" />
+        <StudyIcon kind="credential" tone="wheat" />
         <div>
           <h2 id="credential-title">Claude Certified Developer – Foundations</h2>
           <p>Fieldnotes is an independent study guide for this Anthropic certification.</p>

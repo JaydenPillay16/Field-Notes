@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { BookOpen, Printer } from "lucide-react";
+import { lessonGlyphs, StudyGlyph } from "./StudyIcon";
 import {
   commonMistakes,
   domainNotes,
@@ -11,6 +11,7 @@ import {
 } from "./cheat-sheet-content";
 import { recallScenarios } from "./cheat-sheet-practice";
 import { domains, guide, lessons, weights } from "./lessons";
+import { featuredVideos } from "./resources";
 import { destination, followStudyLink } from "./study-navigation";
 import "./cheat-sheet.css";
 
@@ -69,7 +70,7 @@ export default function CheatSheet({ read }: { read: (id: number) => void }) {
           <p>Use this guide to learn the essentials in two days or refresh your memory after studying. Start with the five-minute review, then use the domain notes and recall questions to check what you remember.</p>
           <small>Aligned with Anthropic’s {guideEffective} exam guide</small>
         </div>
-        <button type="button" className="ccdv-print" onClick={() => window.print()}><Printer size={17} aria-hidden="true" /> Print cheat sheet</button>
+        <button type="button" className="ccdv-print" onClick={() => window.print()}><StudyGlyph kind="print" size={17} /> Print cheat sheet</button>
         <dl className="ccdv-facts">
           <div><dt>Scenario questions</dt><dd>70</dd></div>
           <div><dt>Time limit</dt><dd>120 min</dd></div>
@@ -133,6 +134,10 @@ export default function CheatSheet({ read }: { read: (id: number) => void }) {
               <h3>During the exam</h3>
               <p>Allow about 100 seconds per question on average. Check how many answers to select, then find the hard constraint and choose the fix that addresses the stated failure. Treat every question equally because the 10 unscored items are unidentified. The passing mark of 720 uses a 100–1,000 scale.</p>
             </div>
+            <ul className="ccdv-links" aria-label="Recommended YouTube videos for the two-day plan">
+              <li><a href={featuredVideos[0].url}>Watch first · freeCodeCamp course</a></li>
+              <li><a href={featuredVideos[1].url}>Quick review · SquareBrackets in one hour</a></li>
+            </ul>
           </section>
 
           <section aria-labelledby="ccdv-terms">
@@ -163,7 +168,7 @@ export default function CheatSheet({ read }: { read: (id: number) => void }) {
                   <ul>{points.map((point) => <li key={point}>{point}</li>)}</ul>
                   <p className="ccdv-cue"><strong>Exam cue</strong> {cue}</p>
                   <a className="ccdv-lesson" href={destination({ page: "Syllabus", lesson })} onClick={(event) => followStudyLink(event, () => read(lesson))}>
-                    <BookOpen size={16} aria-hidden="true" /> Review lesson<span className="sr-only"> on {lessons[lesson].title}</span>
+                    <StudyGlyph kind={lessonGlyphs[lesson]} size={17} /> Review lesson<span className="sr-only"> on {lessons[lesson].title}</span>
                   </a>
                 </article>
               ))}

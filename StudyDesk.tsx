@@ -1,5 +1,4 @@
-import { Flag } from "lucide-react";
-import StudyIcon from "./StudyIcon";
+import StudyIcon, { LessonIcon, StudyGlyph } from "./StudyIcon";
 import { useRef, type Ref } from "react";
 import AgentLoop from "./AgentLoop";
 import { domains, lessons, weights } from "./lessons";
@@ -38,9 +37,9 @@ export default function StudyDesk({
   reviewLesson, onReview, openDomain, openTool,
 }: StudyDeskProps) {
   const tools = [
-    ["Flashcards", due === 1 ? "1 card due" : `${due} cards due`, "recall"],
-    ["Practice", "10 exam scenarios", "practice"],
-    ["Cheat sheet", "5-minute review", "reference"],
+    ["Flashcards", due === 1 ? "1 card due" : `${due} cards due`, "recall", "cards", "clay"],
+    ["Practice", "10 exam scenarios", "practice", "practice", "wheat"],
+    ["Cheat sheet", "5-minute review", "reference", "reference", "fern"],
   ] as const;
   const desktopAvif = heroImages?.desktopAvif ?? avif?.desktop;
   const mobileAvif = heroImages?.mobileAvif ?? avif?.mobile;
@@ -48,6 +47,7 @@ export default function StudyDesk({
   const date = examDate ? new Date(examDate + "T00:00:00Z") : null;
   const today = new Date(now);
   const days = date ? (date.getTime() - Date.UTC(today.getFullYear(), today.getMonth(), today.getDate())) / 86400000 : null;
+  const nextLesson = next.route.page === "Syllabus" && next.route.lesson !== undefined ? lessons[next.route.lesson] : undefined;
 
   return (
     <>
@@ -66,7 +66,11 @@ export default function StudyDesk({
             <p>Prepare for Claude Certified Developer – Foundations.</p>
           </div>
           <div className="herbarium-resume">
-            <StudyIcon kind={next.route.page === "Practice" ? "practice" : next.route.page === "Flashcards" ? "layers" : "book"} />
+            {nextLesson ? (
+              <LessonIcon lesson={nextLesson} compact={false} />
+            ) : (
+              <StudyIcon kind={next.route.page === "Practice" ? "practice" : next.route.page === "Flashcards" ? "cards" : "book"} />
+            )}
             <div>
               <h2>{next.title}</h2>
               <p>{next.detail}</p>
@@ -90,19 +94,19 @@ export default function StudyDesk({
           <div className="desk-section-header">
             <h2 id="study-tools-title">Study tools</h2>
             <a className="desk-date-link" href="#study-progress">
-              <Flag size={17} aria-hidden="true" />
+              <StudyGlyph kind="calendar" size={17} />
               {date ? "Exam plan" : "Set your exam date"}
             </a>
           </div>
           <div className="desk-tool-grid">
-            {tools.map(([title, detail, tone]) => (
+            {tools.map(([title, detail, style, icon, tone]) => (
               <a
-                className={`desk-tool ${tone}`}
+                className={`desk-tool ${style}`}
                 key={title}
                 href={destination({ page: title })}
                 onClick={(event) => followStudyLink(event, () => openTool(title))}
               >
-                <StudyIcon kind={tone === "recall" ? "brain" : tone === "practice" ? "practice" : "book"} />
+                <StudyIcon kind={icon} tone={tone} />
                 <span className="desk-tool-name">{title}</span>
                 <span>{detail}</span>
               </a>
