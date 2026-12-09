@@ -26,7 +26,6 @@ import {
   GraduationCap,
   FileText,
 } from "lucide-react";
-import "@fontsource-variable/bricolage-grotesque/index.css";
 import "@fontsource-variable/source-sans-3/index.css";
 import "@fontsource/ibm-plex-mono/latin-400.css";
 import "./style.css";
@@ -138,6 +137,15 @@ function App() {
         })),
     ],
     due = cards.filter((c) => (s.due[c.id] || 0) <= Date.now());
+  const today = new Date();
+  const daysToExam = Math.max(
+    0,
+    Math.ceil(
+      (Date.UTC(2026, 11, 31) -
+        Date.UTC(today.getFullYear(), today.getMonth(), today.getDate())) /
+        86400000,
+    ),
+  );
   function exportFile() {
     const u = URL.createObjectURL(
       new Blob([JSON.stringify(s)], { type: "application/json" }),
@@ -232,6 +240,7 @@ function App() {
             >
               31 December 2026
             </time>
+            <span className="exam-days">{daysToExam} days away</span>
           </span>
         </div>
         {backup && (
@@ -363,8 +372,9 @@ function App() {
                   ],
                   [BookMarked, "Cheat sheet", "5-minute exam review", "honey"],
                 ] as const
-              ).map(([I, t, sub, c]) => (
+              ).map(([I, t, sub, c], index) => (
                 <button className={"tool " + c} key={t} onClick={() => goto(t)}>
+                  <span className="tool-number" aria-hidden="true">0{index + 1}</span>
                   <span className="iconbox">
                     <I size={24} />
                   </span>
@@ -400,6 +410,9 @@ function App() {
                       {String(index + 1).padStart(2, "0")}
                     </span>
                     <strong>{domains[index]}</strong>
+                    <span className="domain-meter" aria-hidden="true">
+                      <i style={{ width: `${weight * 4}%` }} />
+                    </span>
                     <span
                       className="domain-weight"
                       aria-label={`${weight}% of exam`}
@@ -412,11 +425,13 @@ function App() {
               <section className="desk-panel progress-panel">
                 <h2>Your progress</h2>
                 <div className="progress-total">
-                  <strong>
-                    {completed}
-                    <span> / {lessons.length}</span>
-                  </strong>{" "}
-                  objectives checked
+                  <div className="progress-ring" style={{ "--progress": `${Math.round((100 * completed) / lessons.length)}%` } as React.CSSProperties}>
+                    <span>{completed}</span>
+                  </div>
+                  <div className="progress-summary">
+                    <strong>{completed} <span>/ {lessons.length}</span></strong>
+                    objectives checked
+                  </div>
                 </div>
                 <progress
                   aria-label="Objectives checked"
@@ -845,20 +860,24 @@ function Quiz({
           Practice these topics
         </button>
         <h3>Domain accuracy</h3>
-        {domains.map((d, n) => {
-          const ids = scored.filter(
-            (i) => lessons[questions[r.items[i]].lesson].d === n,
-          );
-          return ids.length ? (
-            <p key={d}>
-              {d} ·{" "}
-              {Math.round(
-                (100 * ids.reduce((a, i) => a + result(i), 0)) / ids.length,
-              )}
-              %
-            </p>
-          ) : null;
-        })}
+        <div className="result-domains">
+          {domains.map((d, n) => {
+            const ids = scored.filter(
+              (i) => lessons[questions[r.items[i]].lesson].d === n,
+            );
+            if (!ids.length) return null;
+            const pct = Math.round(
+              (100 * ids.reduce((a, i) => a + result(i), 0)) / ids.length,
+            );
+            return (
+              <div className="result-domain" key={d}>
+                <span>{d}</span>
+                <strong>{pct}%</strong>
+                <progress aria-label={`${d} accuracy`} value={pct} max={100} />
+              </div>
+            );
+          })}
+        </div>
         <h3>Answer review</h3>
         {r.items.map((id, i) => {
           const x = questions[id];
@@ -908,7 +927,7 @@ function Quiz({
       );
   }
   return (
-    <section className="reading panel quiz">
+    <section className={"reading panel quiz" + (r.mock ? " mock-quiz" : "")}>
       <div className="quizmeta">
         <strong>
           Question {r.cursor + 1} of {r.items.length}
