@@ -206,7 +206,7 @@ function App() {
           </div>
         </div>
       </header>
-      <main id="main-content" tabIndex={-1} className={page === "Study desk" ? "fieldnotes-desk" : "fieldnotes-page"}>
+      <main key={page} id="main-content" tabIndex={-1} className={`page-entry ${page === "Study desk" ? "fieldnotes-desk" : "fieldnotes-page"}`}>
         {backup && (
           <section className="backupbox" id="progress-backup">
             <h2>Progress backup</h2>

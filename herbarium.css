@@ -24,15 +24,18 @@
 .fieldnotes-app h1 { font-size: var(--display-size); }
 .fieldnotes-app button { touch-action: manipulation; }
 
+.page-entry { min-height: 100%; }
+
 .fieldnotes-header {
   position: sticky;
   top: 0;
   z-index: 5;
   margin-bottom: -72px;
-  border-bottom: 1px solid rgb(238 235 222 / 76%);
-  background: rgb(248 246 237 / 78%);
-  -webkit-backdrop-filter: blur(18px) saturate(132%);
-  backdrop-filter: blur(18px) saturate(132%);
+  border-bottom: 1px solid rgb(255 253 247 / 62%);
+  background: rgb(248 246 237 / 66%);
+  box-shadow: 0 8px 24px rgb(25 44 35 / 8%), inset 0 1px rgb(255 255 255 / 66%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  backdrop-filter: blur(22px) saturate(140%);
 }
 
 .fieldnotes-header-inner {
@@ -86,8 +89,8 @@
   top: 0;
   left: 0;
   border-radius: 10px;
-  background: rgb(234 230 214 / 88%);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 68%);
+  background: rgb(234 230 214 / 82%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 82%), 0 1px 4px rgb(25 44 35 / 8%);
   pointer-events: none;
   transition:
     transform 460ms cubic-bezier(.22, 1, .36, 1),
@@ -282,6 +285,13 @@ main.fieldnotes-page {
   z-index: 0;
 }
 .study-icon svg { position: relative; z-index: 1; width: 20px; height: 20px; }
+.study-icon__line,
+.study-icon__detail { stroke: #254b39; stroke-linecap: round; stroke-linejoin: round; }
+.study-icon__line { stroke-width: 1.75; }
+.study-icon__detail { stroke-width: 1.5; }
+.study-icon__fill { fill: #dce7d2; }
+.study-icon__fill-soft { fill: #f7f0df; }
+.study-icon__accent { fill: #dcae51; }
 .study-icon--compact { width: 29px; height: 29px; border-radius: 9px; }
 .study-icon--compact svg { width: 14px; height: 14px; }
 .study-icon--compact::before { width: 21px; height: 21px; right: -7px; bottom: -8px; }
@@ -401,8 +411,13 @@ main.fieldnotes-page {
     animation: herbarium-reveal 260ms var(--reveal-ease) both;
   }
   .fieldnotes-app :is(.herbarium-title:focus-within > *, .herbarium-resume:focus-within) { animation: none; }
+  .fieldnotes-app main.page-entry { animation: fieldnotes-page-reveal 500ms var(--reveal-ease) both; }
   @keyframes herbarium-reveal {
     from { opacity: 0; transform: translateY(9px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fieldnotes-page-reveal {
+    from { opacity: 0; transform: translateY(12px); }
     to { opacity: 1; transform: translateY(0); }
   }
 }
@@ -425,10 +440,11 @@ main.fieldnotes-page {
     left: 0;
     right: 0;
     padding: .55rem var(--desk-gutter) 1rem;
-    background: rgb(248 246 237 / 94%);
-    -webkit-backdrop-filter: blur(18px) saturate(132%);
-    backdrop-filter: blur(18px) saturate(132%);
-    border-bottom: 1px solid var(--line);
+    background: rgb(248 246 237 / 84%);
+    -webkit-backdrop-filter: blur(22px) saturate(140%);
+    backdrop-filter: blur(22px) saturate(140%);
+    border-bottom: 1px solid rgb(255 253 247 / 68%);
+    box-shadow: 0 12px 25px rgb(25 44 35 / 9%);
   }
   .fieldnotes-nav-wrap.is-open { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .fieldnotes-nav { display: grid; grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); }
