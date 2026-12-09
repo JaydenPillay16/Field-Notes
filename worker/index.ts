@@ -1,7 +1,8 @@
 import { betterAuth } from "better-auth";
 import { emailOTP } from "better-auth/plugins";
-import type { D1Database } from "@cloudflare/workers-types";
+import type { D1Database, SubtleCrypto as WorkerSubtleCrypto } from "@cloudflare/workers-types";
 import { valid } from "../state";
+import { cloudAction, proxyIpHeader, proxySecretHeader, sendCodePath, validProxySecret, verifyCodePath } from "../cloud-endpoints";
 
 type Env = {
   DB: D1Database;
@@ -9,16 +10,9 @@ type Env = {
   FIELDNOTES_ORIGIN: string;
   FIELDNOTES_EMAIL_FROM: string;
   BETTER_AUTH_SECRET: string;
+  FIELDNOTES_PROXY_SECRET?: string;
 };
 
-const authActions = new Set([
-  "/api/auth/email-otp/send-verification-otp",
-  "/api/auth/sign-in/email-otp",
-  "/api/auth/sign-out",
-]);
-
-const codePath = "/api/auth/email-otp/send-verification-otp";
-const verifyPath = "/api/auth/sign-in/email-otp";
 const json = (body: unknown, status = 200) => Response.json(body, {
   status,
   headers: { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" },
@@ -34,7 +28,7 @@ function authentication(env: Env) {
     advanced: {
       cookiePrefix: "fieldnotes",
       useSecureCookies: env.FIELDNOTES_ORIGIN.startsWith("https://"),
-      ipAddress: { ipAddressHeaders: ["cf-connecting-ip"] },
+      ipAddress: { ipAddressHeaders: [env.FIELDNOTES_PROXY_SECRET === undefined ? "cf-connecting-ip" : proxyIpHeader] },
     },
     rateLimit: {
       enabled: true,
@@ -122,20 +116,31 @@ async function progress(request: Request, db: D1Database, userId: string) {
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const path = new URL(request.url).pathname;
+    const action = cloudAction(path, request.method);
+    if (!action) return json({ error: "Not found." }, 404);
     if (!env.FIELDNOTES_ORIGIN || !env.BETTER_AUTH_SECRET || !env.FIELDNOTES_EMAIL_FROM) {
       return json({ error: "Cloud backup is unavailable right now." }, 503);
+    }
+    if (env.FIELDNOTES_PROXY_SECRET !== undefined) {
+      if (!validProxySecret(env.FIELDNOTES_PROXY_SECRET)) return json({ error: "Cloud backup is unavailable right now." }, 503);
+      const provided = request.headers.get(proxySecretHeader);
+      const encoder = new TextEncoder();
+      const subtle = crypto.subtle as typeof crypto.subtle & Pick<WorkerSubtleCrypto, "timingSafeEqual">;
+      if (!validProxySecret(provided) || !subtle.timingSafeEqual(encoder.encode(provided), encoder.encode(env.FIELDNOTES_PROXY_SECRET))) {
+        return json({ error: "Request was not allowed." }, 403);
+      }
     }
     if (request.method !== "GET" && request.headers.get("Origin") !== env.FIELDNOTES_ORIGIN) {
       return json({ error: "Request origin was not allowed." }, 403);
     }
     try {
       const auth = authentication(env);
-      if (authActions.has(path) && request.method === "POST") {
-        if (path === codePath || path === verifyPath) {
+      if (action === "auth") {
+        if (path === sendCodePath || path === verifyCodePath) {
           const input = await readJson(request.clone(), 4096) as { email?: unknown; type?: unknown; otp?: unknown } | null;
           if (!input || typeof input.email !== "string" || input.email.length > 254 ||
-            (path === codePath && input.type !== "sign-in") ||
-            (path === verifyPath && (typeof input.otp !== "string" || !/^[0-9]{6}$/.test(input.otp)))) {
+            (path === sendCodePath && input.type !== "sign-in") ||
+            (path === verifyCodePath && (typeof input.otp !== "string" || !/^[0-9]{6}$/.test(input.otp)))) {
             return json({ error: "Check the email address or enter all six digits of the code." }, 400);
           }
         }
@@ -144,12 +149,9 @@ export default {
         headers.set("Cache-Control", "no-store");
         return new Response(response.body, { status: response.status, headers });
       }
-      const account = path === "/api/account/session" && request.method === "GET";
-      const backup = path === "/api/progress" && ["GET", "PUT"].includes(request.method);
-      if (!account && !backup) return json({ error: "Not found." }, 404);
       const session = await auth.api.getSession({ headers: request.headers });
       const user = session?.user.emailVerified ? session.user : null;
-      if (account) return json({ email: user?.email ?? null, id: user?.id ?? null });
+      if (action === "session") return json({ email: user?.email ?? null, id: user?.id ?? null });
       if (!user) return json({ error: "Sign in to access cloud backups." }, 401);
       return await progress(request, env.DB, user.id);
     } catch {

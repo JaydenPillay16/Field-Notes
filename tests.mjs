@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { expireMocks, fresh, isScored, valid, makeRun, questions, scores } from "./state.ts";
 import { lessons, starterCards } from "./lessons.ts";
 import { mockBank, grade } from "./questions.ts";
+import { proxyCloudRequest } from "./vercel-cloud.ts";
+import { proxyIpHeader, proxySecretHeader, sendCodePath, sessionPath } from "./cloud-endpoints.ts";
 assert.equal(lessons.length, 24);
 assert.equal(starterCards.length, 20);
 assert.equal(mockBank.length, 86);
@@ -85,6 +87,54 @@ delete legacy.unscored;
 assert.ok(valid({ ...fresh(), runs: [legacy] }));
 assert.deepEqual(legacy.items.map((_, i) => i).filter((i) => !isScored(legacy, i)), [6, 13, 20, 27, 34, 41, 48, 55, 62, 69]);
 assert.ok(!valid({ ...fresh(), runs: [{ ...timed, unscored: Array(10).fill(6) }] }));
+const site = "https://fieldnotes.example";
+const worker = "https://worker.example";
+const settings = {
+  FIELDNOTES_ORIGIN: site,
+  FIELDNOTES_WORKER_ORIGIN: worker,
+  FIELDNOTES_PROXY_SECRET: "a".repeat(64),
+};
+const previousEnvironment = Object.entries(settings).map(([name]) => [name, process.env[name]]);
+const realFetch = globalThis.fetch;
+try {
+  Object.assign(process.env, settings);
+  let forwarded = 0;
+  globalThis.fetch = async (url, request) => {
+    forwarded++;
+    assert.equal(String(url), worker + sendCodePath);
+    assert.equal(request.headers.get("Origin"), site);
+    assert.equal(request.headers.get("Cookie"), "existing=test");
+    assert.equal(request.headers.get(proxyIpHeader), "192.0.2.12");
+    assert.equal(request.headers.get(proxySecretHeader), settings.FIELDNOTES_PROXY_SECRET);
+    assert.deepEqual(await new Response(request.body).json(), { email: "learner@example.com", type: "sign-in" });
+    const headers = new Headers({ "Content-Type": "application/json", "Cache-Control": "public, max-age=900" });
+    headers.append("Set-Cookie", "one=test; Secure; HttpOnly; Path=/");
+    headers.append("Set-Cookie", "two=test; Secure; HttpOnly; Path=/");
+    return new Response('{"ok":true}', { headers, status: 200 });
+  };
+  assert.equal((await proxyCloudRequest(new Request(site + "/api/unknown"))).status, 404);
+  assert.equal((await proxyCloudRequest(new Request(site + sendCodePath, { method: "POST", headers: { Origin: "https://another.example" } }))).status, 403);
+  assert.equal((await proxyCloudRequest(new Request(site + sendCodePath, { method: "POST", headers: { Origin: site } }))).status, 503);
+  assert.equal(forwarded, 0);
+  const sent = await proxyCloudRequest(new Request(site + sendCodePath, {
+    method: "POST",
+    body: JSON.stringify({ email: "learner@example.com", type: "sign-in" }),
+    headers: { Origin: site, Cookie: "existing=test", "Content-Type": "application/json", "x-vercel-forwarded-for": "192.0.2.12" },
+  }));
+  assert.equal(forwarded, 1);
+  assert.equal(sent.headers.get("Cache-Control"), "private, no-store");
+  assert.equal(sent.headers.getSetCookie().length, 2);
+  assert.deepEqual(await sent.json(), { ok: true });
+  delete process.env.FIELDNOTES_WORKER_ORIGIN;
+  assert.equal((await proxyCloudRequest(new Request(site + sessionPath))).status, 503);
+  assert.equal(forwarded, 1);
+} finally {
+  globalThis.fetch = realFetch;
+  for (const [name, value] of previousEnvironment) {
+    if (value === undefined) delete process.env[name];
+    else process.env[name] = value;
+  }
+}
 console.log(
-  "Passed curriculum, question keys, partial credit, 60 simulated sessions, progress validation, and mock scoring.",
+  "Passed curriculum, question keys, partial credit, 60 simulated sessions, progress validation, mock scoring, and the cloud proxy contract.",
 );
