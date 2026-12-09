@@ -153,7 +153,11 @@ try {
   assert.equal((await state()).runs[1].done, true);
   await nav("Cheat sheet");
   await p.getByRole("heading", { name: "Three common mistakes" }).waitFor();
-  await p.getByRole("link", { name: "Cloud backup" }).click();
+  await p.getByRole("link", { name: "Backup", exact: true }).click();
+  if (new URL(url).protocol === "file:") {
+    await p.getByText("Cloud backup is available on hosted Fieldnotes.", { exact: false }).waitFor();
+    assert.equal(await p.getByRole("button", { name: "Retry cloud connection" }).count(), 0);
+  }
   const pre = await state();
   await p.locator("input[type=file]").setInputFiles({
     name: "bad.json",
@@ -170,8 +174,20 @@ try {
   await p.evaluate(() => localStorage.clear());
   await p.reload();
   await p.getByRole("heading", { name: "File backup" }).waitFor();
-  p.once("dialog", (dialog) => dialog.accept());
+  const beforeRestore = await state();
+  const filePreview = p.getByRole("region", { name: "Preview backup" });
+  const chooseFile = p.getByRole("button", { name: "Choose backup file" });
   await p.locator("input[type=file]").setInputFiles(backupPath);
+  await filePreview.waitFor();
+  await p.waitForFunction(() => document.activeElement.id === "file-preview-title");
+  await filePreview.getByRole("heading", { name: "Selected backup" }).waitFor();
+  assert.deepEqual(await state(), beforeRestore);
+  await filePreview.getByRole("button", { name: "Cancel" }).click();
+  assert.equal(await filePreview.count(), 0);
+  assert.equal(await chooseFile.evaluate((button) => button === document.activeElement), true);
+  assert.deepEqual(await state(), beforeRestore);
+  await p.locator("input[type=file]").setInputFiles(backupPath);
+  await filePreview.getByRole("button", { name: "Restore to this device" }).click();
   await p.getByText("Progress restored.", { exact: false }).waitFor();
   assert.deepEqual(await state(), pre);
   for (const [width, height] of [

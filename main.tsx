@@ -4,6 +4,7 @@ import StudyDesk from "./StudyDesk";
 import NavTabs from "./NavTabs";
 import StudyIcon from "./StudyIcon";
 import Account from "./Account";
+import FileBackup from "./FileBackup";
 import ResourceLibrary from "./ResourceLibrary";
 import RoundReview from "./RoundReview";
 import type { HeroImages } from "./hero-images";
@@ -19,7 +20,6 @@ import {
   Menu,
   X,
   Download,
-  Upload,
 } from "lucide-react";
 import { lessons, domains, starterCards, guide } from "./lessons";
 import {
@@ -53,7 +53,6 @@ export default function App({ heroImages, requestedMenu = false }: { heroImages?
     [mobile, menu] = useState(false),
     [notice, msg] = useState(""),
     [lessonSearch, searchLessons] = useState("");
-  const file = useRef<HTMLInputElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const main = useRef<HTMLElement>(null);
   const previousLocation = useRef("");
@@ -227,35 +226,9 @@ export default function App({ heroImages, requestedMenu = false }: { heroImages?
     setNow(time);
     set(expireMocks(state, time));
   }
-  function exportFile() {
-    const u = URL.createObjectURL(
-      new Blob([JSON.stringify(s)], { type: "application/json" }),
-    );
-    const a = document.createElement("a");
-    a.href = u;
-    a.download = "fieldnotes-progress.json";
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(u), 500);
-  }
-  async function restore(f?: File) {
-    if (!f) return;
-    try {
-      const v = JSON.parse(await f.text());
-      if (!valid(v)) throw Error();
-      if (
-        window.confirm(
-          "Replace this browser’s progress with the selected backup?",
-        )
-      ) {
-        restoreState(v);
-        goto("Study desk");
-        msg("Progress restored.");
-      }
-    } catch {
-      msg("This backup is invalid. Choose a Fieldnotes progress JSON file.");
-    }
-    if (file.current) file.current.value = "";
-  }
+  const cloudPanel = route.page === "Account" && (
+    <Account key={route.mode ?? "account"} state={s} mode={route.mode ?? "sign-in"} navigate={navigate} restore={restoreState} automatic={automatic} />
+  );
   return (
     <div className="fieldnotes-app">
       <a className="skip-link" href="#main-content" tabIndex={0} onClick={(event) => followStudyLink(event, () => {
@@ -300,7 +273,6 @@ export default function App({ heroImages, requestedMenu = false }: { heroImages?
             <a
               className="fieldnotes-backup"
               href={destination({ page: "Account" })}
-              aria-label="Cloud backup"
               aria-current={page === "Account" ? "page" : undefined}
               onClick={(event) => followStudyLink(event, () => goto("Account"))}
             >
@@ -348,7 +320,7 @@ export default function App({ heroImages, requestedMenu = false }: { heroImages?
                 : page === "Practice" && runId !== null
                   ? s.runs[runId].done ? "Practice results" : s.runs[runId].mock ? "Timed mock" : "Practice round"
                   : route.page === "Account"
-                    ? route.mode === "sign-up" ? "Create an account" : route.mode === "sign-in" ? "Sign in" : "Cloud backup"
+                    ? route.mode === "sign-up" ? "Create an account" : route.mode === "sign-in" ? "Sign in" : "Backup"
                     : page}
             </h1>
             {openedLesson && <p>{domains[openedLesson.d]}</p>}
@@ -356,16 +328,13 @@ export default function App({ heroImages, requestedMenu = false }: { heroImages?
         )}
         {route.page === "Account" && (
           <div className="account-layout">
-            <Account key={route.mode ?? "account"} state={s} mode={route.mode ?? "sign-in"} navigate={navigate} restore={restoreState} automatic={automatic} />
-            <section className="account-card account-file" aria-labelledby="file-backup-title">
-              <h2 id="file-backup-title">File backup</h2>
-              <p>Download a copy of your progress, or restore a Fieldnotes file from another device.</p>
-              <div className="account-actions">
-                <button type="button" onClick={exportFile}><Download size={18} aria-hidden="true" /> Export backup</button>
-                <button type="button" onClick={() => file.current?.click()}><Upload size={18} aria-hidden="true" /> Restore backup</button>
-              </div>
-              <input hidden type="file" ref={file} accept=".json,application/json" onChange={(event) => restore(event.target.files?.[0])} />
-            </section>
+            {route.mode && cloudPanel}
+            <FileBackup state={s} restore={(next) => {
+              restoreState(next);
+              goto("Study desk");
+              msg("Progress restored.");
+            }} />
+            {!route.mode && cloudPanel}
           </div>
         )}
         {page === "Syllabus" &&

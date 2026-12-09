@@ -1,17 +1,18 @@
 import { valid, type State } from "./state";
+import { cloudSetupNeeded } from "./cloud-endpoints.js";
 
 export type Backup = { snapshot: State; revision: number; savedAt: string };
 export type CloudAccount = { id: string; email: string };
 
 export class CloudError extends Error {
-  constructor(message: string, readonly status: number) {
+  constructor(message: string, readonly status: number, readonly code?: string) {
     super(message);
   }
 }
 
 export async function callApi<T>(path: string, method: "GET" | "POST" | "PUT" = "GET", data?: unknown): Promise<T> {
   if (window.location.protocol === "file:") {
-    throw new Error("Cloud backup is available on hosted Fieldnotes. Use file backup on this copy.");
+    throw new CloudError("Cloud backup is available on hosted Fieldnotes.", 503, cloudSetupNeeded);
   }
   const response = await fetch(path, {
     method,
@@ -23,13 +24,13 @@ export async function callApi<T>(path: string, method: "GET" | "POST" | "PUT" = 
     throw new Error("Cloud backup could not be reached. Try again shortly.");
   });
   if (!response.headers.get("Content-Type")?.includes("application/json")) {
-    throw new CloudError("Cloud backup is unavailable on this copy of Fieldnotes.", response.status);
+    throw new CloudError("Cloud backup is unavailable on this copy of Fieldnotes.", response.status, response.status === 404 ? cloudSetupNeeded : undefined);
   }
   const result = await response.json();
   if (!response.ok) {
     if (response.status === 429) throw new CloudError("Too many attempts. Wait a minute and try again.", 429);
     if (path.endsWith("/email-otp") && response.status < 500) throw new CloudError("That code is invalid or expired. Try again or request a new one.", response.status);
-    throw new CloudError(result.error ?? "Cloud backup is unavailable right now. Try again shortly.", response.status);
+    throw new CloudError(result.error ?? "Cloud backup is unavailable right now. Try again shortly.", response.status, result.code);
   }
   return result as T;
 }

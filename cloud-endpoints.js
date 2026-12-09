@@ -5,6 +5,7 @@ export const verifyCodePath = "/api/auth/sign-in/email-otp";
 export const signOutPath = "/api/auth/sign-out";
 export const sessionPath = "/api/account/session";
 export const progressPath = "/api/progress";
+export const cloudSetupNeeded = "cloud_not_configured";
 
 const authPaths = new Set([sendCodePath, verifyCodePath, signOutPath]);
 

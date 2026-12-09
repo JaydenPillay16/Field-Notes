@@ -2,7 +2,7 @@
 
 import { isIP } from "node:net";
 import { env } from "node:process";
-import { cloudAction, proxyIpHeader, proxySecretHeader, validProxySecret } from "./cloud-endpoints.js";
+import { cloudAction, cloudSetupNeeded, proxyIpHeader, proxySecretHeader, validProxySecret } from "./cloud-endpoints.js";
 
 /** @param {string | undefined} value */
 function origin(value) {
@@ -16,9 +16,9 @@ function origin(value) {
   }
 }
 
-/** @param {string} error @param {number} status */
-function problem(error, status) {
-  return Response.json({ error }, { status, headers: { "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" } });
+/** @param {string} error @param {number} status @param {string} [code] */
+function problem(error, status, code) {
+  return Response.json({ error, code }, { status, headers: { "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" } });
 }
 
 /** @param {Request} request */
@@ -31,7 +31,7 @@ export async function proxyCloudRequest(request) {
   const worker = origin(env.FIELDNOTES_WORKER_ORIGIN);
   const secret = env.FIELDNOTES_PROXY_SECRET;
   if (!site || !worker || site === worker || (site.startsWith("https:") && !worker.startsWith("https:")) || !validProxySecret(secret)) {
-    return problem("Cloud backup is unavailable on this deployment. You can use file backup.", 503);
+    return problem("Cloud backup is awaiting setup.", 503, cloudSetupNeeded);
   }
   if (url.origin !== site || (request.method !== "GET" && request.headers.get("Origin") !== site)) {
     return problem("Request origin was not allowed.", 403);

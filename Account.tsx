@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { State } from "./state";
 import { destination, followStudyLink, type StudyLocation } from "./study-navigation";
-import { callApi, readBackup, writeBackup, type Backup, type CloudAccount } from "./cloud-backup";
+import { callApi, CloudError, readBackup, writeBackup, type Backup, type CloudAccount } from "./cloud-backup";
+import { cloudSetupNeeded } from "./cloud-endpoints.js";
+import ProgressSummary from "./ProgressSummary";
 import type { AutomaticBackup } from "./use-automatic-backup";
 
 type Mode = "sign-in" | "sign-up";
@@ -13,20 +15,7 @@ type Props = {
   automatic: AutomaticBackup;
 };
 
-const examDateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeZone: "UTC" });
 const savedAtFormat = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" });
-
-function ProgressSummary({ state }: { state: State }) {
-  const checked = Object.values(state.checks).filter((value) => value === 0).length;
-  const rounds = state.runs.filter((run) => run.done).length;
-  return (
-    <>
-      <p>{checked} {checked === 1 ? "lesson" : "lessons"} checked · {rounds} completed {rounds === 1 ? "round" : "rounds"}</p>
-      {state.review?.queue.length ? <p>{state.review.queue.length} flashcards left in review</p> : null}
-      {state.examDate && <p>Exam date <time dateTime={state.examDate}>{examDateFormat.format(new Date(state.examDate + "T00:00:00Z"))}</time></p>}
-    </>
-  );
-}
 
 export default function Account({ state, mode, navigate, restore, automatic }: Props) {
   const [email, setEmail] = useState("");
@@ -38,13 +27,15 @@ export default function Account({ state, mode, navigate, restore, automatic }: P
   const [available, setAvailable] = useState(false);
   const [backup, setBackup] = useState<Backup | null | undefined>(undefined);
   const [status, setStatus] = useState("");
-  const [error, setError] = useState("");
+  const [error, setError] = useState<Error>();
   const [confirm, setConfirm] = useState<"save" | "restore" | null>(null);
   const codeInput = useRef<HTMLInputElement>(null);
   const emailInput = useRef<HTMLInputElement>(null);
+  const cloudPanel = useRef<HTMLElement>(null);
   const mounted = useRef(false);
   const autoOn = Boolean(signedIn && automatic.account === signedIn.id);
   const optionsBusy = busy || automatic.writing;
+  const localOnly = error instanceof CloudError && error.code === cloudSetupNeeded;
 
   async function getBackup() {
     const result = await readBackup();
@@ -68,7 +59,7 @@ export default function Account({ state, mode, navigate, restore, automatic }: P
   useEffect(() => {
     mounted.current = true;
     updateSession()
-      .catch((error: Error) => { if (mounted.current) setError(error.message); })
+      .catch((problem: unknown) => { if (mounted.current) setError(problem instanceof Error ? problem : new Error("Try again shortly.")); })
       .finally(() => { if (mounted.current) setLoading(false); });
     return () => { mounted.current = false; };
   }, []);
@@ -76,12 +67,12 @@ export default function Account({ state, mode, navigate, restore, automatic }: P
   async function action(run: () => Promise<void>) {
     if (optionsBusy) return;
     setBusy(true);
-    setError("");
+    setError(undefined);
     setStatus("");
     try {
       await run();
     } catch (error) {
-      setError(error instanceof Error ? error.message : "Try again shortly.");
+      setError(error instanceof Error ? error : new Error("Try again shortly."));
     } finally {
       setBusy(false);
     }
@@ -136,12 +127,15 @@ export default function Account({ state, mode, navigate, restore, automatic }: P
   }
 
   return (
-    <section className="account-card" aria-label="Cloud backup">
+    <section className="account-card" aria-label="Cloud backup" tabIndex={-1} ref={cloudPanel}>
       {loading && <p role="status">Checking your account…</p>}
-      {!loading && !available && window.location.protocol !== "file:" && (
-        <button type="button" disabled={busy} onClick={() => void action(updateSession)}>Retry cloud connection</button>
+      {!loading && !available && !localOnly && (
+        <button type="button" disabled={busy} onClick={() => void action(async () => {
+          await updateSession();
+          requestAnimationFrame(() => (emailInput.current ?? cloudPanel.current)?.focus());
+        })}>Retry cloud connection</button>
       )}
-      {!loading && available && !signedIn && (
+      {!loading && !localOnly && available && !signedIn && (
         <>
           <div className="account-modes" aria-label="Account options">
             {(["sign-in", "sign-up"] as const).map((entry) => {
@@ -179,7 +173,7 @@ export default function Account({ state, mode, navigate, restore, automatic }: P
                   setSent(false);
                   setCode("");
                   setStatus("");
-                  setError("");
+                  setError(undefined);
                   requestAnimationFrame(() => emailInput.current?.focus());
                 }}>Change email</button>
               </div>
@@ -187,7 +181,7 @@ export default function Account({ state, mode, navigate, restore, automatic }: P
           </form>
         </>
       )}
-      {!loading && signedIn && (
+      {!loading && !localOnly && signedIn && (
         <>
           <div className="account-identity">
             <p>Signed in as <strong>{signedIn.email}</strong></p>
@@ -250,7 +244,12 @@ export default function Account({ state, mode, navigate, restore, automatic }: P
           )}
         </>
       )}
-      {error && <p className="account-error" role="alert">{error}</p>}
+      {localOnly ? (
+        <>
+          <h2>Cloud backup</h2>
+          <p role="status">{error.message} File backup is ready to use.</p>
+        </>
+      ) : error && <p className="account-error" role="alert">{error.message}</p>}
       {status && <p role="status">{status}</p>}
     </section>
   );

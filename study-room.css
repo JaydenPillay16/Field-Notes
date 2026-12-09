@@ -388,6 +388,13 @@ main.fieldnotes-page {
 }
 .account-card h2 { margin: 0 0 .55rem; }
 .account-file { background: var(--study-sage); }
+.file-backup-preview { margin-top: 1.15rem; padding-top: 1rem; border-top: 1px solid #c5d2c1; }
+.file-backup-preview h3, .file-backup-preview h4 { margin: 0 0 .4rem; }
+.file-backup-preview h3 { scroll-margin-top: calc(var(--header-height) + .65rem); }
+.file-backup-preview h3:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: .25rem; }
+.file-backup-preview h4 { font: 700 var(--text-size)/1.45 var(--body); }
+.file-backup-name { overflow-wrap: anywhere; color: var(--study-muted); }
+.file-backup-preview .backup-comparison section { background: var(--study-paper); }
 .account-modes, .account-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 .account-modes a {
   display: inline-flex;
