@@ -1,6 +1,7 @@
 import Primer from "./Primer";
 import BrandMark from "./BrandMark";
 import StudyDesk from "./StudyDesk";
+import NavTabs from "./NavTabs";
 import { resources } from "./resources";
 import { annotations } from "./annotations";
 import React, { useEffect, useRef, useState } from "react";
@@ -184,23 +185,15 @@ function App() {
           >
             {mobile ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
           </button>
-          <nav
-            id="study-navigation"
-            className={mobile ? "fieldnotes-nav is-open" : "fieldnotes-nav"}
-            aria-label="Main navigation"
-          >
-            {pages.map((entry) => (
-              <button
-                key={entry}
-                aria-current={entry === page ? "page" : undefined}
-                onClick={() => {
-                  if (entry === "Syllabus") domain(-1);
-                  goto(entry);
-                }}
-              >
-                {entry}
-              </button>
-            ))}
+          <div className={mobile ? "fieldnotes-nav-wrap is-open" : "fieldnotes-nav-wrap"}>
+            <NavTabs
+              items={pages}
+              selected={page}
+              onSelect={(entry) => {
+                if (entry === "Syllabus") domain(-1);
+                goto(entry);
+              }}
+            />
             <button
               className="fieldnotes-backup"
               aria-label="Progress backup"
@@ -214,7 +207,7 @@ function App() {
               <Download size={18} aria-hidden="true" />
               <span>Backup</span>
             </button>
-          </nav>
+          </div>
         </div>
       </header>
       <main id="main-content" tabIndex={-1} className={page === "Study desk" ? "fieldnotes-desk" : "fieldnotes-page"}>
