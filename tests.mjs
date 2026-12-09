@@ -2,8 +2,9 @@ import assert from "node:assert/strict";
 import { expireMocks, fresh, isScored, valid, makeRun, questions, scores } from "./state.ts";
 import { lessons, starterCards } from "./lessons.ts";
 import { mockBank, grade } from "./questions.ts";
-import { proxyCloudRequest } from "./vercel-cloud.ts";
-import { proxyIpHeader, proxySecretHeader, sendCodePath, sessionPath } from "./cloud-endpoints.ts";
+import sessionEntry from "./api/account/session.js";
+import { proxyCloudRequest } from "./vercel-cloud.js";
+import { proxyIpHeader, proxySecretHeader, sendCodePath, sessionPath } from "./cloud-endpoints.js";
 assert.equal(lessons.length, 24);
 assert.equal(starterCards.length, 20);
 assert.equal(mockBank.length, 86);
@@ -126,7 +127,7 @@ try {
   assert.equal(sent.headers.getSetCookie().length, 2);
   assert.deepEqual(await sent.json(), { ok: true });
   delete process.env.FIELDNOTES_WORKER_ORIGIN;
-  assert.equal((await proxyCloudRequest(new Request(site + sessionPath))).status, 503);
+  assert.equal((await sessionEntry.fetch(new Request(site + sessionPath))).status, 503);
   assert.equal(forwarded, 1);
 } finally {
   globalThis.fetch = realFetch;

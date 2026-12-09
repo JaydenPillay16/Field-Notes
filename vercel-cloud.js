@@ -1,8 +1,11 @@
+// @ts-check
+
 import { isIP } from "node:net";
 import { env } from "node:process";
-import { cloudAction, proxyIpHeader, proxySecretHeader, validProxySecret } from "./cloud-endpoints.ts";
+import { cloudAction, proxyIpHeader, proxySecretHeader, validProxySecret } from "./cloud-endpoints.js";
 
-function origin(value: string | undefined) {
+/** @param {string | undefined} value */
+function origin(value) {
   if (!value) return null;
   try {
     const url = new URL(value);
@@ -13,11 +16,13 @@ function origin(value: string | undefined) {
   }
 }
 
-function problem(error: string, status: number) {
+/** @param {string} error @param {number} status */
+function problem(error, status) {
   return Response.json({ error }, { status, headers: { "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" } });
 }
 
-export async function proxyCloudRequest(request: Request) {
+/** @param {Request} request */
+export async function proxyCloudRequest(request) {
   const url = new URL(request.url);
   const action = cloudAction(url.pathname, request.method);
   if (!action) return problem("Not found.", 404);
@@ -44,16 +49,18 @@ export async function proxyCloudRequest(request: Request) {
   }
 
   try {
-    const response = await fetch(new URL(url.pathname, worker), {
+    /** @type {RequestInit & { duplex: "half" }} */
+    const options = {
       method: request.method,
       headers,
       body: request.body,
       duplex: "half",
       redirect: "manual",
       signal: AbortSignal.timeout(15000),
-    } as RequestInit & { duplex: "half" });
+    };
+    const response = await fetch(new URL(url.pathname, worker), options);
     const type = response.headers.get("Content-Type");
-    if (response.status >= 300 && response.status < 400 || !type?.includes("application/json")) {
+    if ((response.status >= 300 && response.status < 400) || !type?.includes("application/json")) {
       await response.body?.cancel();
       return problem("Cloud backup returned an unexpected response. Try again shortly.", 502);
     }

@@ -2,7 +2,7 @@ import { betterAuth } from "better-auth";
 import { emailOTP } from "better-auth/plugins";
 import type { D1Database, SubtleCrypto as WorkerSubtleCrypto } from "@cloudflare/workers-types";
 import { valid } from "../state";
-import { cloudAction, proxyIpHeader, proxySecretHeader, sendCodePath, validProxySecret, verifyCodePath } from "../cloud-endpoints";
+import { cloudAction, proxyIpHeader, proxySecretHeader, sendCodePath, validProxySecret, verifyCodePath } from "../cloud-endpoints.js";
 
 type Env = {
   DB: D1Database;
