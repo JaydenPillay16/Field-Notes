@@ -856,9 +856,9 @@ function Quiz({
         (100 * scored.reduce((n, i) => n + result(i), 0)) / scored.length,
       );
     return (
-      <section>
+      <section className="result-screen">
         <h2>Round complete</h2>
-        <p className="lead">
+        <p className="lead result-score">
           {pct}% practice accuracy across {scored.length} scored scenarios.
         </p>
         <button className="primary" onClick={again}>

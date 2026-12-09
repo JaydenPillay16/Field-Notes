@@ -48,6 +48,7 @@ export const loopSteps = [
 ] as const;
 
 export default function Terrain({ step }: { step: number }) {
+  const trailProgress = [0.025, 0.53, 1][step] ?? 0.025;
   return (
     <svg className="terrain" viewBox="0 0 360 252" aria-hidden="true">
       <defs>
@@ -79,6 +80,13 @@ export default function Terrain({ step }: { step: number }) {
       <path
         d="M80 169C83 126 164 159 167 116S221 99 244 58"
         className="trail"
+      />
+      <path
+        d="M80 169C83 126 164 159 167 116S221 99 244 58"
+        className="trail-progress"
+        pathLength={1}
+        strokeDasharray={1}
+        strokeDashoffset={1 - trailProgress}
       />
       {[
         [76, 164],

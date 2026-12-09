@@ -413,6 +413,14 @@ main:focus {
   stroke-width: 2.8;
   stroke-dasharray: 4 4;
 }
+.trail-progress {
+  fill: none;
+  stroke: #b48b3e;
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  transition: stroke-dashoffset 240ms var(--ease-in-out);
+}
 .map-pin {
   fill: var(--white);
   stroke: var(--forest);
@@ -1632,6 +1640,24 @@ h3,
   font: 600 clamp(42px, 7vw, 72px)/1 var(--title);
   letter-spacing: -.06em;
 }
+.result-screen {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 200ms ease-out, transform 220ms var(--ease-out);
+  @starting-style {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.result-score {
+  transform: scale(1);
+  transform-origin: left center;
+  transition: opacity 220ms ease-out, transform 240ms var(--ease-out);
+  @starting-style {
+    opacity: 0;
+    transform: scale(.97);
+  }
+}
 .panel > svg + h2 {
   margin-top: 12px;
 }
@@ -1854,11 +1880,6 @@ footer {
   .chapter { padding-inline: 12px; }
   .chapter .domainrow { gap: 8px; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .trail,
-  .terrain [data-active="true"] .map-halo { animation: none; }
-}
-
 /* A shared icon language: outlined navigation, contained action marks, and
    small circular resource seals inspired by the supplied reference sheet. */
 button svg,
