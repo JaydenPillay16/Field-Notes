@@ -1,5 +1,5 @@
 :root {
-  --title: "Instrument Serif", Georgia, serif;
+  --title: "Fraunces", Georgia, serif;
   --text-size: 1rem;
   --section-size: clamp(1.65rem, 2.8vw, 2.5rem);
   --display-size: clamp(3rem, 8vw, 7rem);
@@ -252,6 +252,53 @@ main.fieldnotes-page {
   padding-left: clamp(1.25rem, 3vw, 2.5rem);
 }
 
+/* Free Font Awesome marks with a second, semantic color in their setting. */
+.study-icon {
+  --icon-ink: #254b39;
+  --icon-ground: #d5e5ca;
+  --icon-accent: #e4b85d;
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  background: var(--icon-ground);
+  color: var(--icon-ink);
+  isolation: isolate;
+  overflow: hidden;
+  transition: background-color 220ms ease, transform 220ms var(--reveal-ease);
+}
+.study-icon::before {
+  content: "";
+  position: absolute;
+  right: -8px;
+  bottom: -11px;
+  width: 31px;
+  height: 31px;
+  border-radius: 50%;
+  background: var(--icon-accent);
+  z-index: 0;
+}
+.study-icon svg { position: relative; z-index: 1; width: 20px; height: 20px; }
+.study-icon--compact { width: 29px; height: 29px; border-radius: 9px; }
+.study-icon--compact svg { width: 14px; height: 14px; }
+.study-icon--compact::before { width: 21px; height: 21px; right: -7px; bottom: -8px; }
+.study-icon--brain { --icon-ground: #e4d9c8; --icon-accent: #f0ad91; --icon-ink: #6a352b; }
+.study-icon--practice { --icon-ground: #f0d4c5; --icon-accent: #e9b65d; --icon-ink: #723b2b; }
+.study-icon--layers { --icon-ground: #dce5d1; --icon-accent: #d9ba72; }
+.desk-tool:hover .study-icon { transform: translateY(-3px) rotate(-4deg); }
+.desk-tool:focus-visible .study-icon { transform: translateY(-3px); }
+.desk-tool.recall .study-icon { width: 52px; height: 52px; margin-bottom: .55rem; }
+.desk-tool.recall .study-icon svg { width: 25px; height: 25px; }
+.herbarium-resume > .study-icon { --icon-ground: #ecd29b; --icon-accent: #b8d0a7; --icon-ink: #193b31; }
+.practice-mode .iconbox .study-icon { width: 40px; height: 40px; }
+.flash > .study-icon { margin-bottom: 1rem; }
+@media (prefers-reduced-motion: reduce) {
+  .study-icon { transition: none; }
+}
+
 .desk-reading-grid {
   display: grid;
   grid-template-columns: 1.35fr 1fr;
@@ -405,6 +452,8 @@ main.fieldnotes-page {
   .herbarium-resume .desk-primary { grid-column: 1 / -1; }
   .desk-tool-grid { grid-template-columns: 1fr; grid-template-rows: auto; gap: .55rem; }
   .desk-tool { grid-template-columns: auto 1fr; column-gap: .8rem; min-height: 0; }
+  .desk-tool .study-icon { grid-row: span 2; align-self: center; margin: 0; }
+  .desk-tool > span:last-child { grid-column: 2; }
   .desk-tool.recall { grid-row: auto; min-height: 100px; }
   .desk-loop { grid-template-columns: 1fr; }
   .desk-loop-art, .desk-loop-art .terrain { height: 145px; }

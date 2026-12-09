@@ -27,8 +27,8 @@
   --hero-edge: #436356;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
-  --title: "Instrument Serif", Georgia, serif;
-  --body: "Source Sans 3 Variable", sans-serif;
+  --title: "Fraunces", Georgia, serif;
+  --body: "DM Sans", sans-serif;
   --mono: "IBM Plex Mono", monospace;
   color: var(--ink);
   font: var(--text-size)/1.5 var(--body);

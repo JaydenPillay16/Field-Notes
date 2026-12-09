@@ -10,18 +10,19 @@
     "test": "node --experimental-strip-types tests.mjs"
   },
   "dependencies": {
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0",
+    "@fontsource/ibm-plex-mono": "^5",
+    "@fortawesome/fontawesome-svg-core": "^7.3.1",
+    "@fortawesome/free-solid-svg-icons": "^7.3.1",
+    "@fortawesome/react-fontawesome": "^3.5.0",
     "lucide-react": "^0.468.0",
-    "@fontsource-variable/bricolage-grotesque": "^5",
-    "@fontsource-variable/source-sans-3": "^5",
-    "@fontsource/ibm-plex-mono": "^5"
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
   },
   "devDependencies": {
-    "vite": "^7",
-    "typescript": "^5",
+    "@playwright/test": "^1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "@playwright/test": "^1"
+    "typescript": "^5",
+    "vite": "^7"
   }
 }

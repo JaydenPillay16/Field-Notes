@@ -2,6 +2,7 @@ import Primer from "./Primer";
 import BrandMark from "./BrandMark";
 import StudyDesk from "./StudyDesk";
 import NavTabs from "./NavTabs";
+import StudyIcon from "./StudyIcon";
 import { resources } from "./resources";
 import { annotations } from "./annotations";
 import React, { useEffect, useRef, useState } from "react";
@@ -10,20 +11,15 @@ import {
   BookOpen,
   NotebookPen,
   Library,
-  Layers,
-  ClipboardCheck,
   Compass,
-  Clock3,
   Check,
   Menu,
   X,
   Download,
   Upload,
   Play,
-  GraduationCap,
   FileText,
 } from "lucide-react";
-import "@fontsource-variable/source-sans-3/index.css";
 import "@fontsource/ibm-plex-mono/latin-400.css";
 import "./style.css";
 import "./herbarium.css";
@@ -313,7 +309,7 @@ function App() {
                             key={l.id}
                             onClick={() => read(l.id)}
                           >
-                            <BookOpen size={17} />
+                            <StudyIcon kind="book" className="study-icon--compact" />
                             <strong>{l.title}</strong>
                             <span>
                               {s.checks[l.id] === 0
@@ -388,9 +384,9 @@ function App() {
                   >
                     <span className="iconbox">
                       {m ? (
-                        <Clock3 aria-hidden="true" />
+                        <StudyIcon kind="practice" />
                       ) : (
-                        <GraduationCap aria-hidden="true" />
+                        <StudyIcon kind="brain" />
                       )}
                     </span>
                     <h2>{m ? "Timed mock" : "Ten-question challenge"}</h2>
@@ -419,7 +415,7 @@ function App() {
               ) : (
                 s.runs.map((r, i) => (
                   <button key={i} className="domainrow" onClick={() => take(i)}>
-                    <ClipboardCheck />
+                    <StudyIcon kind="practice" className="study-icon--compact" />
                     <strong>
                       {r.mock ? "Timed mock" : "Practice round"} {i + 1}
                     </strong>
@@ -597,7 +593,7 @@ function Cards({
         {confirmation && <span key={queue.join(",")}>{confirmation}</span>}
       </div>
       <div className="flash">
-        <Layers />
+        <StudyIcon kind="layers" />
         <span>{queue.length} in this review</span>
         <h2>{c.front}</h2>
         {show ? (

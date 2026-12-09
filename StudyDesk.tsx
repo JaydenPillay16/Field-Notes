@@ -1,4 +1,5 @@
-import { BookOpen, Flag } from "lucide-react";
+import { Flag } from "lucide-react";
+import StudyIcon from "./StudyIcon";
 import type { Ref } from "react";
 import Terrain, { loopSteps } from "./Terrain";
 import { domains, lessons, weights } from "./lessons";
@@ -46,7 +47,7 @@ export default function StudyDesk({
             <p>Learn the concepts. Practise applying them.</p>
           </div>
           <div className="herbarium-resume">
-            <BookOpen aria-hidden="true" />
+            <StudyIcon kind="book" />
             <div>
               <h2>{resumePractice ? "Practice in progress" : current.title}</h2>
               {!resumePractice && <p>{domains[current.d]}</p>}
@@ -73,6 +74,7 @@ export default function StudyDesk({
           <div className="desk-tool-grid">
             {tools.map(([title, detail, tone]) => (
               <button className={`desk-tool ${tone}`} key={title} onClick={() => openTool(title)}>
+                <StudyIcon kind={tone === "recall" ? "brain" : tone === "practice" ? "practice" : "book"} />
                 <span className="desk-tool-name">{title}</span>
                 <span>{detail}</span>
               </button>
