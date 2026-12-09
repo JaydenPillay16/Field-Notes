@@ -3,3 +3,8 @@ dist/
 test-results/
 playwright-report/
 
+dist-portable/
+.wrangler/
+.dev.vars
+.dev.vars.*
+!.dev.vars.example

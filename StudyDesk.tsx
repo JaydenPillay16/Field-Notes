@@ -1,9 +1,17 @@
 import { Flag } from "lucide-react";
 import StudyIcon from "./StudyIcon";
-import type { Ref } from "react";
-import Terrain, { loopSteps } from "./Terrain";
+import { useRef, type Ref } from "react";
+import AgentLoop from "./AgentLoop";
 import { domains, lessons, weights } from "./lessons";
+import { destination, followStudyLink, type StudyLocation } from "./study-navigation";
+import { validExamDate } from "./state";
+import { mobileHeroMedia, type HeroImages } from "./hero-images";
 const herbarium = new URL("./assets/herbarium-desk.webp", import.meta.url).href;
+const herbariumMobile = new URL("./assets/herbarium-desk-mobile.webp", import.meta.url).href;
+const avif = import.meta.env.MODE === "portable" ? undefined : {
+  desktop: new URL("./assets/herbarium-desk.avif", import.meta.url).href,
+  mobile: new URL("./assets/herbarium-desk-mobile.avif", import.meta.url).href,
+};
 
 const examFocus = weights
   .map((weight, index) => ({ weight, index }))
@@ -12,94 +20,97 @@ const examFocus = weights
 
 type StudyDeskProps = {
   heading: Ref<HTMLHeadingElement>;
-  current: (typeof lessons)[number];
-  resumePractice: boolean;
+  next: { title: string; detail: string; label: string; route: StudyLocation; open: () => void };
   due: number;
   completed: number;
-  daysToExam: number;
-  reviewDomain?: number;
-  mapStep: number;
-  setMapStep: (step: number) => void;
-  resume: () => void;
+  examDate?: string;
+  now: number;
+  onExamDate: (date?: string) => void;
+  heroImages?: HeroImages;
+  reviewLesson?: (typeof lessons)[number];
+  onReview: (lesson: number) => void;
   openDomain: (domain: number) => void;
   openTool: (tool: "Flashcards" | "Practice" | "Cheat sheet") => void;
 };
 
 export default function StudyDesk({
-  heading, current, resumePractice, due, completed, daysToExam,
-  reviewDomain, mapStep, setMapStep, resume, openDomain, openTool,
+  heading, next, due, completed, examDate, now, onExamDate, heroImages,
+  reviewLesson, onReview, openDomain, openTool,
 }: StudyDeskProps) {
   const tools = [
     ["Flashcards", due === 1 ? "1 card due" : `${due} cards due`, "recall"],
     ["Practice", "10 exam scenarios", "practice"],
     ["Cheat sheet", "5-minute review", "reference"],
   ] as const;
+  const desktopAvif = heroImages?.desktopAvif ?? avif?.desktop;
+  const mobileAvif = heroImages?.mobileAvif ?? avif?.mobile;
+  const examInput = useRef<HTMLInputElement>(null);
+  const date = examDate ? new Date(examDate + "T00:00:00Z") : null;
+  const today = new Date(now);
+  const days = date ? (date.getTime() - Date.UTC(today.getFullYear(), today.getMonth(), today.getDate())) / 86400000 : null;
 
   return (
     <>
       <section className="herbarium-hero" aria-labelledby="desk-title">
-        <img className="herbarium-photo" src={herbarium} alt="" fetchPriority="high" />
+        <picture>
+          {mobileAvif && <source type="image/avif" media={mobileHeroMedia} srcSet={mobileAvif} />}
+          {desktopAvif && <source type="image/avif" media={`not all and ${mobileHeroMedia}`} srcSet={desktopAvif} />}
+          <source media={mobileHeroMedia} srcSet={heroImages?.mobile ?? herbariumMobile} />
+          <img className="herbarium-photo" src={heroImages?.desktop ?? herbarium} width={1774} height={887} alt="" fetchPriority="high" />
+        </picture>
         <div className="herbarium-opening desk-width">
           <div className="herbarium-title">
             <h1 id="desk-title" tabIndex={-1} ref={heading}>
               Your study <em>desk.</em>
             </h1>
-            <p>Learn the concepts. Practise applying them.</p>
+            <p>Prepare for Claude Certified Developer – Foundations.</p>
           </div>
           <div className="herbarium-resume">
-            <StudyIcon kind="book" />
+            <StudyIcon kind={next.route.page === "Practice" ? "practice" : next.route.page === "Flashcards" ? "layers" : "book"} />
             <div>
-              <h2>{resumePractice ? "Practice in progress" : current.title}</h2>
-              {!resumePractice && <p>{domains[current.d]}</p>}
+              <h2>{next.title}</h2>
+              <p>{next.detail}</p>
             </div>
-            <button className="desk-primary" onClick={resume}>
-              {resumePractice ? "Resume practice" : "Continue lesson"}
-            </button>
+            <a
+              className="desk-primary"
+              href={destination(next.route)}
+              onClick={(event) => followStudyLink(event, next.open)}
+            >
+              {next.label}
+            </a>
           </div>
+          <a className="desk-map-link" href="#agent-loop">Explore the agent loop</a>
         </div>
       </section>
 
       <div className="desk-content desk-width">
+        <AgentLoop />
+
         <section className="desk-study" aria-labelledby="study-tools-title">
           <div className="desk-section-header">
             <h2 id="study-tools-title">Study tools</h2>
-            <p className="desk-deadline">
+            <a className="desk-date-link" href="#study-progress">
               <Flag size={17} aria-hidden="true" />
-              <span>
-                Exam goal <time dateTime="2026-12-31">31 December 2026</time>
-                {daysToExam > 0 && <span className="desk-days"> · {daysToExam} days to go</span>}
-              </span>
-            </p>
+              {date ? "Exam plan" : "Set your exam date"}
+            </a>
           </div>
           <div className="desk-tool-grid">
             {tools.map(([title, detail, tone]) => (
-              <button className={`desk-tool ${tone}`} key={title} onClick={() => openTool(title)}>
+              <a
+                className={`desk-tool ${tone}`}
+                key={title}
+                href={destination({ page: title })}
+                onClick={(event) => followStudyLink(event, () => openTool(title))}
+              >
                 <StudyIcon kind={tone === "recall" ? "brain" : tone === "practice" ? "practice" : "book"} />
                 <span className="desk-tool-name">{title}</span>
                 <span>{detail}</span>
-              </button>
+              </a>
             ))}
           </div>
         </section>
 
         <div className="desk-reading-grid">
-          <section className="desk-loop" aria-labelledby="desk-loop-title">
-            <div className="desk-loop-art"><Terrain step={mapStep} /></div>
-            <div className="desk-loop-copy">
-              <h2 id="desk-loop-title">Walk the <em>agent loop.</em></h2>
-              <div className="desk-loop-controls" role="group" aria-label="Agent loop steps">
-                {loopSteps.map(([name], i) => (
-                  <button key={name} aria-pressed={i === mapStep} onClick={() => setMapStep(i)}>
-                    {name}
-                  </button>
-                ))}
-              </div>
-              <p className="desk-loop-note" aria-live="polite">
-                <span key={mapStep}>{loopSteps[mapStep][1]}</span>
-              </p>
-            </div>
-          </section>
-
           <section className="desk-focus" aria-labelledby="desk-focus-title">
             <h2 id="desk-focus-title">Highest exam weight</h2>
             <ul>
@@ -114,22 +125,42 @@ export default function StudyDesk({
             </ul>
             <button className="desk-text-button" onClick={() => openDomain(-1)}>View all domains</button>
           </section>
+          <section className="desk-progress" id="study-progress" tabIndex={-1} aria-labelledby="desk-progress-title">
+            <div>
+              <h2 id="desk-progress-title">Your progress</h2>
+              <p><strong>{completed} of {lessons.length}</strong> objectives checked</p>
+            </div>
+            <div className="desk-progress-meter">
+              <progress aria-label="Objectives checked" value={completed} max={lessons.length} />
+            </div>
+            {reviewLesson && (
+              <div className="desk-review">
+                <p>Suggested review</p>
+                <a href={destination({ page: "Syllabus", lesson: reviewLesson.id })} onClick={(event) => followStudyLink(event, () => onReview(reviewLesson.id))}>
+                  {reviewLesson.title}
+                </a>
+              </div>
+            )}
+            <div className="desk-exam">
+              <label htmlFor="exam-date">Exam date</label>
+              <input ref={examInput} id="exam-date" type="date" value={examDate ?? ""} onChange={(event) => {
+                const value = event.currentTarget.value;
+                if (!value || validExamDate(value)) onExamDate(value || undefined);
+              }} />
+              {date && <button type="button" onClick={() => {
+                onExamDate();
+                examInput.current?.focus();
+              }}>Clear date</button>}
+              <p role="status">
+                {days === null ? "Optional. Set a date to see your countdown."
+                  : days < 0 ? "The exam date has passed."
+                    : days === 0 ? "Your exam is today."
+                      : days === 1 ? "Your exam is tomorrow."
+                        : `${days} days until your exam.`}
+              </p>
+            </div>
+          </section>
         </div>
-
-        <section className="desk-progress" aria-labelledby="desk-progress-title">
-          <div>
-            <h2 id="desk-progress-title">Your progress</h2>
-            <p><strong>{completed} of {lessons.length}</strong> objectives checked</p>
-          </div>
-          <div className="desk-progress-meter">
-            <progress aria-label="Objectives checked" value={completed} max={lessons.length} />
-          </div>
-          {reviewDomain !== undefined && (
-            <button className="desk-text-button" onClick={() => openDomain(reviewDomain)}>
-              Review {domains[reviewDomain]}
-            </button>
-          )}
-        </section>
       </div>
     </>
   );

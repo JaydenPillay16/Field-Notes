@@ -1,12 +1,15 @@
-import Primer from "./Primer";
+import Syllabus from "./Syllabus";
 import BrandMark from "./BrandMark";
 import StudyDesk from "./StudyDesk";
 import NavTabs from "./NavTabs";
 import StudyIcon from "./StudyIcon";
-import { resources } from "./resources";
+import Account from "./Account";
+import ResourceLibrary from "./ResourceLibrary";
+import RoundReview from "./RoundReview";
+import type { HeroImages } from "./hero-images";
+import { useAutomaticBackup } from "./use-automatic-backup";
 import { annotations } from "./annotations";
-import React, { useEffect, useRef, useState } from "react";
-import { createRoot } from "react-dom/client";
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   BookOpen,
   NotebookPen,
@@ -17,33 +20,24 @@ import {
   X,
   Download,
   Upload,
-  Play,
-  FileText,
 } from "lucide-react";
-import "@fontsource/ibm-plex-mono/latin-400.css";
-import "./style.css";
-import "./herbarium.css";
-import { lessons, domains, weights, starterCards, guide } from "./lessons";
+import { lessons, domains, starterCards, guide } from "./lessons";
 import {
   fresh,
+  expireMocks,
   makeRun,
   questions,
   scores,
   valid,
+  type FlashReview,
   type State,
   type Run,
 } from "./state";
 import { grade } from "./questions";
-const pages = [
-  "Study desk",
-  "Syllabus",
-  "Flashcards",
-  "Practice",
-  "Cheat sheet",
-  "Resources",
-] as const;
-type Page = (typeof pages)[number];
+import { destination, followStudyLink, historyRun, pages, parseLocation, type Page, type StudyLocation } from "./study-navigation";
+
 const key = "fieldnotes.ccdv.v1";
+const locationKey = () => `${window.location.hash}|${historyRun(window.history.state) ?? ""}`;
 function load() {
   try {
     const v = JSON.parse(localStorage.getItem(key) || "null");
@@ -51,20 +45,91 @@ function load() {
   } catch {}
   return fresh();
 }
-function App() {
-  const [s, set] = useState<State>(load),
-    [page, p] = useState<Page>("Study desk"),
+export default function App({ heroImages, requestedMenu = false }: { heroImages?: HeroImages; requestedMenu?: boolean }) {
+  const [s, set] = useState<State>(fresh),
+    [storageReady, setStorageReady] = useState(false),
+    [now, setNow] = useState(0),
+    [route, setRoute] = useState<StudyLocation>({ page: "Study desk" }),
     [mobile, menu] = useState(false),
-    [lessonOpen, open] = useState(false),
-    [runId, run] = useState<number | null>(null),
     [notice, msg] = useState(""),
-    [backup, settings] = useState(false),
-    [mapStep, setMapStep] = useState(0),
-    [filter, domain] = useState(-1),
-    [resourceDomain, selectResource] = useState(-1);
-  const file = useRef<HTMLInputElement>(null),
-    heading = useRef<HTMLHeadingElement>(null);
+    [lessonSearch, searchLessons] = useState("");
+  const file = useRef<HTMLInputElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const main = useRef<HTMLElement>(null);
+  const previousLocation = useRef("");
+  const focusOnChange = useRef<StudyLocation | null>(null);
+  const page = route.page;
+  const automatic = useAutomaticBackup(s, storageReady, page !== "Account");
+  const openedLesson = route.page === "Syllabus" && route.lesson !== undefined ? lessons[route.lesson] : null;
+  const filter = route.page === "Syllabus" ? route.domain ?? -1 : -1;
+  const runId = route.page === "Practice" && route.run !== undefined && s.runs[route.run] ? route.run : null;
+  useLayoutEffect(() => {
+    const time = Date.now();
+    const saved = expireMocks(load(), time);
+    const incoming = parseLocation(window.location.hash, window.history.state);
+    if (requestedMenu && incoming.page === "Study desk") menu(true);
+    previousLocation.current = locationKey();
+    if (incoming.page === "Syllabus" && incoming.lesson !== undefined) saved.lesson = incoming.lesson;
+    set(saved);
+    setNow(time);
+    if (incoming.page !== "Study desk") {
+      focusOnChange.current = incoming;
+      setRoute(incoming);
+    }
+    setStorageReady(true);
+    function syncLocation() {
+      const nextKey = locationKey();
+      if (nextKey === previousLocation.current) return;
+      previousLocation.current = nextKey;
+      const next = parseLocation(window.location.hash, window.history.state);
+      const inPage = window.location.hash && !window.location.hash.startsWith("#/");
+      focusOnChange.current = inPage ? null : next;
+      setRoute(next);
+      menu(false);
+      if (next.page === "Syllabus" && next.lesson !== undefined) {
+        const lesson = next.lesson;
+        set((state) => state.lesson === lesson ? state : { ...state, lesson });
+      }
+    }
+    window.addEventListener("popstate", syncLocation);
+    window.addEventListener("hashchange", syncLocation);
+    return () => {
+      window.removeEventListener("popstate", syncLocation);
+      window.removeEventListener("hashchange", syncLocation);
+    };
+  }, [requestedMenu]);
+  useLayoutEffect(() => {
+    if (storageReady) document.documentElement.classList.remove("study-link-opening");
+  }, [storageReady]);
+  const wakeAt = Math.min(
+    ...s.runs.filter((item) => item.mock && !item.done).map((item) => item.end),
+    ...Object.values(s.due).filter((time) => time > now),
+    s.examDate ? new Date(now).setHours(24, 0, 0, 0) : Infinity,
+  );
   useEffect(() => {
+    if (!storageReady) return;
+    const refreshClock = () => {
+      const time = Date.now();
+      setNow(time);
+      set((state) => expireMocks(state, time));
+    };
+    const wake = Number.isFinite(wakeAt)
+      ? window.setTimeout(refreshClock, Math.max(0, Math.min(2147483647, wakeAt - Date.now())))
+      : undefined;
+    document.addEventListener("visibilitychange", refreshClock);
+    return () => {
+      window.clearTimeout(wake);
+      document.removeEventListener("visibilitychange", refreshClock);
+    };
+  }, [storageReady, wakeAt]);
+  useLayoutEffect(() => {
+    if (focusOnChange.current !== route) return;
+    focusOnChange.current = null;
+    window.scrollTo(0, 0);
+    heading.current?.focus({ preventScroll: true });
+  }, [route]);
+  useEffect(() => {
+    if (!storageReady) return;
     try {
       localStorage.setItem(key, JSON.stringify(s));
     } catch {
@@ -72,35 +137,73 @@ function App() {
         "Browser storage is unavailable. Export a backup to keep this session.",
       );
     }
-  }, [s]);
-  const goto = (v: Page) => {
-    p(v);
+  }, [s, storageReady]);
+  const navigate = (next: StudyLocation, focus = true) => {
+    const hash = destination(next);
+    const run = next.page === "Practice" ? next.run : undefined;
+    if (window.location.hash !== hash || historyRun(window.history.state) !== run) {
+      window.history.pushState(run === undefined ? null : { fieldnotesRun: run }, "", hash);
+    }
+    previousLocation.current = locationKey();
+    focusOnChange.current = focus ? next : null;
+    setRoute(next);
     menu(false);
-    open(false);
-    run(null);
-    settings(false);
-    window.scrollTo(0, 0);
-    requestAnimationFrame(() => heading.current?.focus());
   };
+  const goto = (page: Page) => navigate({ page });
   const read = (i: number) => {
-    goto("Syllabus");
     set((a) => ({ ...a, lesson: i }));
-    open(true);
+    navigate({ page: "Syllabus", lesson: i, domain: filter });
   };
-  const take = (i: number) => {
-    goto("Practice");
-    run(i);
-  };
+  const take = (i: number) => navigate({ page: "Practice", run: i });
   const start = (mock: boolean) => {
-    const i = s.runs.findIndex((r) => r.mock === mock && !r.done);
+    const currentState = expireMocks(s, Date.now());
+    const i = currentState.runs.findIndex((r) => r.mock === mock && !r.done);
     if (i >= 0) return take(i);
-    set({ ...s, runs: [...s.runs, makeRun(s, mock)] });
+    set({ ...currentState, runs: [...currentState.runs, makeRun(currentState, mock)] });
     take(s.runs.length);
   };
-  const current = lessons[s.lesson],
-    active = s.runs.findIndex((r) => !r.done),
-    stats = scores(s),
-    tested = stats
+  const stats = useMemo(() => scores(s), [s]);
+  const timed = s.runs.findIndex((r) => r.mock && !r.done && r.end > now);
+  const active = timed >= 0 ? timed : s.runs.findIndex((r) => !r.mock && !r.done);
+  const activeRun = s.runs[active];
+  const nextLesson = s.checks[s.lesson] !== 0
+    ? lessons[s.lesson]
+    : lessons.find((lesson) => lesson.id > s.lesson && s.checks[lesson.id] !== 0)
+      ?? lessons.find((lesson) => s.checks[lesson.id] !== 0);
+  const resumeReview = s.review?.queue.length ?? 0;
+  const started = Object.keys(s.checks).length > 0 || s.lesson !== 0;
+  const next = activeRun
+    ? {
+        title: activeRun.mock ? "Timed mock in progress" : "Practice in progress",
+        detail: `Question ${activeRun.cursor + 1} of ${activeRun.items.length}`,
+        label: activeRun.mock ? "Resume timed mock" : "Resume practice",
+        route: { page: "Practice" } as const,
+        open: () => take(active),
+      }
+    : resumeReview
+      ? {
+          title: "Flashcard review in progress",
+          detail: resumeReview === 1 ? "1 card left" : `${resumeReview} cards left`,
+          label: "Resume flashcards",
+          route: { page: "Flashcards" } as const,
+          open: () => goto("Flashcards"),
+        }
+      : nextLesson
+        ? {
+            title: nextLesson.title,
+            detail: domains[nextLesson.d],
+            label: nextLesson.id === s.lesson && started ? "Continue lesson" : started ? "Next lesson" : "Start lesson",
+            route: { page: "Syllabus", lesson: nextLesson.id } as const,
+            open: () => read(nextLesson.id),
+          }
+        : {
+            title: "All lessons checked",
+            detail: "Apply what you learned to exam scenarios.",
+            label: "Open practice",
+            route: { page: "Practice" } as const,
+            open: () => goto("Practice"),
+          };
+  const tested = stats
       .map((v, i) => ({ ...v, i }))
       .filter((v) => v.count)
       .sort((a, b) => a.sum / a.count - b.sum / b.count);
@@ -109,23 +212,21 @@ function App() {
     cards = [
       ...starterCards.map(([front, back], id) => ({ id, front, back })),
       ...lessons
-        .filter((l) => Object.hasOwn(s.checks, l.id) || l.id === s.lesson)
+        .filter((l) => Object.hasOwn(s.checks, l.id) || l.id === s.lesson ||
+          Object.hasOwn(s.due, starterCards.length + l.id) ||
+          s.review?.queue.includes(starterCards.length + l.id))
         .map((l) => ({
-          id: 20 + l.id,
+          id: starterCards.length + l.id,
           front: l.prompt,
           back: l.choices[0] + ". " + l.body,
         })),
     ],
-    due = cards.filter((c) => (s.due[c.id] || 0) <= Date.now());
-  const today = new Date();
-  const daysToExam = Math.max(
-    0,
-    Math.ceil(
-      (Date.UTC(2026, 11, 31) -
-        Date.UTC(today.getFullYear(), today.getMonth(), today.getDate())) /
-        86400000,
-    ),
-  );
+    due = cards.filter((c) => (s.due[c.id] || 0) <= now);
+  function restoreState(state: State) {
+    const time = Date.now();
+    setNow(time);
+    set(expireMocks(state, time));
+  }
   function exportFile() {
     const u = URL.createObjectURL(
       new Blob([JSON.stringify(s)], { type: "application/json" }),
@@ -146,7 +247,7 @@ function App() {
           "Replace this browser’s progress with the selected backup?",
         )
       ) {
-        set(v);
+        restoreState(v);
         goto("Study desk");
         msg("Progress restored.");
       }
@@ -157,7 +258,10 @@ function App() {
   }
   return (
     <div className="fieldnotes-app">
-      <a className="skip-link" href="#main-content">Skip to content</a>
+      <a className="skip-link" href="#main-content" tabIndex={0} onClick={(event) => followStudyLink(event, () => {
+        main.current?.focus({ preventScroll: true });
+        main.current?.scrollIntoView({ block: "start" });
+      })}>Skip to content</a>
       <header
         className="fieldnotes-header"
         onKeyDown={(event) => {
@@ -168,10 +272,10 @@ function App() {
         }}
       >
         <div className="fieldnotes-header-inner">
-          <button className="fieldnotes-brand" onClick={() => goto("Study desk")} aria-label="Fieldnotes home">
+          <a className="fieldnotes-brand" href="#/" onClick={(event) => followStudyLink(event, () => goto("Study desk"))} aria-label="Fieldnotes home">
             <BrandMark />
             <span>Fieldnotes</span>
-          </button>
+          </a>
           <button
             className="fieldnotes-menu"
             aria-label={mobile ? "Close navigation" : "Open navigation"}
@@ -185,189 +289,102 @@ function App() {
             <NavTabs
               items={pages}
               selected={page}
+              hrefFor={(entry) => destination({ page: entry })}
               onSelect={(entry) => {
-                if (entry === "Syllabus") domain(-1);
+                if (entry === "Syllabus") {
+                  searchLessons("");
+                }
                 goto(entry);
               }}
             />
-            <button
+            <a
               className="fieldnotes-backup"
-              aria-label="Progress backup"
-              aria-expanded={backup}
-              aria-controls="progress-backup"
-              onClick={() => {
-                settings(!backup);
-                menu(false);
-              }}
+              href={destination({ page: "Account" })}
+              aria-label="Cloud backup"
+              aria-current={page === "Account" ? "page" : undefined}
+              onClick={(event) => followStudyLink(event, () => goto("Account"))}
             >
               <Download size={18} aria-hidden="true" />
               <span>Backup</span>
-            </button>
+            </a>
           </div>
         </div>
       </header>
-      <main key={page} id="main-content" tabIndex={-1} className={`page-entry ${page === "Study desk" ? "fieldnotes-desk" : "fieldnotes-page"}`}>
-        {backup && (
-          <section className="backupbox" id="progress-backup">
-            <h2>Progress backup</h2>
-            <p>
-              Your progress is saved in this browser. Export a copy to move it
-              to another device.
-            </p>
-            <button onClick={exportFile}>
-              <Download /> Export backup
-            </button>{" "}
-            <button onClick={() => file.current?.click()}>
-              <Upload /> Restore backup
-            </button>
-            <button onClick={() => settings(false)}>Close</button>
-            <input
-              hidden
-              type="file"
-              ref={file}
-              accept=".json"
-              onChange={(e) => restore(e.target.files?.[0])}
-            />
-          </section>
-        )}
+      <main key={page} id="main-content" ref={main} tabIndex={-1} className={`page-entry ${page === "Study desk" ? "fieldnotes-desk" : "fieldnotes-page"}`}>
         {notice && (
           <p role="status" className="notice">
             {notice} <button onClick={() => msg("")}>Dismiss</button>
           </p>
         )}
+        {page !== "Account" && (automatic.issue === "conflict" || automatic.issue === "session") && (
+          <p role="status" className="notice">
+            {automatic.issue === "conflict" ? "A newer cloud backup is available." : "Sign in again to resume automatic backup."}{" "}
+            <a href={destination({ page: "Account" })} onClick={(event) => followStudyLink(event, () => goto("Account"))}>Review backup</a>
+          </p>
+        )}
         {page === "Study desk" ? (
           <StudyDesk
             heading={heading}
-            current={current}
-            resumePractice={active >= 0}
+            next={next}
             due={due.length}
             completed={completed}
-            daysToExam={daysToExam}
-            reviewDomain={review?.i}
-            mapStep={mapStep}
-            setMapStep={setMapStep}
-            resume={() => (active >= 0 ? take(active) : read(s.lesson))}
+            examDate={s.examDate}
+            now={now}
+            onExamDate={(examDate) => set((state) => ({ ...state, examDate }))}
+            heroImages={heroImages}
+            reviewLesson={review ? lessons[review.i] : undefined}
+            onReview={read}
             openDomain={(index) => {
-              domain(index);
-              goto("Syllabus");
+              searchLessons("");
+              navigate({ page: "Syllabus", domain: index });
             }}
             openTool={goto}
           />
         ) : (
           <header className="pagehead">
             <h1 tabIndex={-1} ref={heading}>
-              {lessonOpen
-                ? current.title
+              {openedLesson
+                ? openedLesson.title
                 : page === "Practice" && runId !== null
-                  ? s.runs[runId].mock ? "Timed mock" : "Practice round"
-                  : page}
+                  ? s.runs[runId].done ? "Practice results" : s.runs[runId].mock ? "Timed mock" : "Practice round"
+                  : route.page === "Account"
+                    ? route.mode === "sign-up" ? "Create an account" : route.mode === "sign-in" ? "Sign in" : "Cloud backup"
+                    : page}
             </h1>
-            {lessonOpen && <p>{domains[current.d]}</p>}
+            {openedLesson && <p>{domains[openedLesson.d]}</p>}
           </header>
         )}
+        {route.page === "Account" && (
+          <div className="account-layout">
+            <Account key={route.mode ?? "account"} state={s} mode={route.mode ?? "sign-in"} navigate={navigate} restore={restoreState} automatic={automatic} />
+            <section className="account-card account-file" aria-labelledby="file-backup-title">
+              <h2 id="file-backup-title">File backup</h2>
+              <p>Download a copy of your progress, or restore a Fieldnotes file from another device.</p>
+              <div className="account-actions">
+                <button type="button" onClick={exportFile}><Download size={18} aria-hidden="true" /> Export backup</button>
+                <button type="button" onClick={() => file.current?.click()}><Upload size={18} aria-hidden="true" /> Restore backup</button>
+              </div>
+              <input hidden type="file" ref={file} accept=".json,application/json" onChange={(event) => restore(event.target.files?.[0])} />
+            </section>
+          </div>
+        )}
         {page === "Syllabus" &&
-          (lessonOpen ? (
+          (openedLesson ? (
             <Lesson
-              key={current.id}
+              key={openedLesson.id}
+              lesson={openedLesson}
               s={s}
               set={set}
               read={read}
-              back={() => open(false)}
+              back={() => navigate({ page: "Syllabus", domain: filter })}
             />
           ) : (
-            <>
-              <Primer />
-              <label className="select">
-                Chapter{" "}
-                <select
-                  value={filter}
-                  onChange={(e) => domain(+e.target.value)}
-                >
-                  <option value={-1}>All domains</option>
-                  {domains.map((d, i) => (
-                    <option key={d} value={i}>
-                      {d}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              {domains.map(
-                (d, i) =>
-                  (filter === -1 || filter === i) && (
-                    <section className="chapter" key={d}>
-                      <div className="sectionhead">
-                        <h2>
-                          {i + 1}. {d}
-                        </h2>
-                        <span>{weights[i]}% of exam</span>
-                      </div>
-                      {lessons
-                        .filter((l) => l.d === i)
-                        .map((l) => (
-                          <button
-                            className="domainrow"
-                            key={l.id}
-                            onClick={() => read(l.id)}
-                          >
-                            <StudyIcon kind="book" className="study-icon--compact" />
-                            <strong>{l.title}</strong>
-                            <span>
-                              {s.checks[l.id] === 0
-                                ? "Checked"
-                                : l.id === s.lesson
-                                  ? "In progress"
-                                  : "Study"}
-                            </span>
-                          </button>
-                        ))}
-                    </section>
-                  ),
-              )}
-            </>
+            <Syllabus state={s} domain={filter} search={lessonSearch} onDomain={(domain) => navigate({ page: "Syllabus", domain }, false)} onSearch={searchLessons} onLesson={read} />
           ))}
-        {page === "Flashcards" && <Cards cards={cards} s={s} set={set} />}
+        {page === "Flashcards" && <Cards cards={cards} due={due.map((card) => card.id)} s={s} set={set} />}
         {page === "Cheat sheet" && <Cheat read={read} />}
-        {page === "Resources" && (
-          <>
-            <label className="select">
-              Topic{" "}
-              <select
-                value={resourceDomain}
-                onChange={(e) => selectResource(+e.target.value)}
-              >
-                <option value={-1}>All domains</option>
-                {domains.map((d, i) => (
-                  <option key={d} value={i}>
-                    {d}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <div className="resource-list">
-              {resources
-                .filter(
-                  (v) =>
-                    resourceDomain === -1 || v.domains.includes(resourceDomain),
-                )
-                .map((v) => (
-                  <a
-                    href={v.url}
-                    target="_blank"
-                    rel="noreferrer"
-                    key={v.title}
-                  >
-                    <span className={"resource-icon" + (v.video ? " video-icon" : " document-icon")}>
-                      {v.video ? <Play aria-hidden="true" /> : <FileText aria-hidden="true" />}
-                    </span>
-                    <div>
-                      <strong>{v.title}</strong>
-                      <p>{v.why}</p>
-                    </div>
-                    <span>{v.video ? "YouTube" : "Read"}</span>
-                  </a>
-                ))}
-            </div>
-          </>
+        {route.page === "Resources" && (
+          <ResourceLibrary domain={route.domain ?? -1} onDomain={(domain) => navigate({ page: "Resources", domain }, false)} />
         )}
         {page === "Practice" &&
           (runId === null ? (
@@ -382,22 +399,16 @@ function App() {
                     }
                     key={+m}
                   >
-                    <span className="iconbox">
-                      {m ? (
-                        <StudyIcon kind="practice" />
-                      ) : (
-                        <StudyIcon kind="brain" />
-                      )}
-                    </span>
+                    <StudyIcon kind={m ? "practice" : "brain"} />
                     <h2>{m ? "Timed mock" : "Ten-question challenge"}</h2>
                     <p>
                       {m
-                        ? "70 original scenarios in 120 minutes. Review feedback after finishing."
+                        ? "70 scenarios in 120 minutes. Each form follows the exam blueprint and mixes in 10 unscored items."
                         : "Start easy, then choose actions and reasons in progressively harder scenarios."}
                     </p>
                     <button className="primary" onClick={() => start(m)}>
                       {s.runs.some((r) => r.mock === m && !r.done)
-                        ? "Resume"
+                        ? m ? "Resume timed mock" : "Resume challenge"
                         : m
                           ? "Start timed mock"
                           : "Start challenge"}
@@ -435,32 +446,18 @@ function App() {
                 }))
               }
               read={read}
-              again={() => {
+              again={(priority) => {
                 set((v) => ({
                   ...v,
-                  runs: [
-                    ...v.runs,
-                    makeRun(
-                      v,
-                      false,
-                      v.runs[runId].items
-                        .filter(
-                          (id, i) =>
-                            !v.runs[runId].responses[i] ||
-                            grade(questions[id], v.runs[runId].responses[i]) <
-                              1,
-                        )
-                        .map((id) => questions[id].lesson),
-                    ),
-                  ],
+                  runs: [...v.runs, makeRun(v, false, priority)],
                 }));
-                run(s.runs.length);
+                take(s.runs.length);
               }}
             />
           ))}
-        <footer>
-          <BookOpen size={15} /> Fieldnotes{" "}
-          <span>Claude Developer Foundations</span>
+        <footer className="fieldnotes-footer">
+          <span><BookOpen size={15} aria-hidden="true" /> Fieldnotes</span>
+          <span>Independent study guide for Claude Certified Developer – Foundations</span>
         </footer>
       </main>
     </div>
@@ -468,17 +465,17 @@ function App() {
 }
 type Shared = { s: State; set: React.Dispatch<React.SetStateAction<State>> };
 function Lesson({
+  lesson: l,
   s,
   set,
   read,
   back,
-}: Shared & { read: (id: number) => void; back: () => void }) {
-  const l = lessons[s.lesson],
-    [step, go] = useState(0),
+}: Shared & { lesson: (typeof lessons)[number]; read: (id: number) => void; back: () => void }) {
+  const [step, go] = useState(0),
     [choice, choose] = useState<number | undefined>(s.checks[l.id]);
   const order = [(l.id + 1) % 3, (l.id + 2) % 3, l.id % 3];
   return (
-    <article className="reading">
+    <article className="reading lesson-reading">
       <button className="quiet" onClick={back}>
         <Library size={16} />
         All lessons
@@ -516,6 +513,7 @@ function Lesson({
         <button
           key={i}
           className={"option " + (choice === i ? "selected" : "")}
+          aria-pressed={choice === i}
           onClick={() => {
             choose(i);
             set((a) => ({ ...a, checks: { ...a.checks, [l.id]: i } }));
@@ -558,68 +556,85 @@ function Lesson({
         >
           Exam objective
         </a>
+        <a href={destination({ page: "Resources", domain: l.d })}>Resources for this domain</a>
       </div>
     </article>
   );
 }
 function Cards({
   cards,
+  due,
   s,
   set,
-}: Shared & { cards: { id: number; front: string; back: string }[] }) {
-  const [queue, queueSet] = useState(() =>
-      cards.filter((c) => (s.due[c.id] || 0) <= Date.now()).map((c) => c.id),
+}: Shared & { cards: { id: number; front: string; back: string }[]; due: number[] }) {
+  const [review, setReview] = useState<FlashReview>(
+      () => s.review?.queue.length ? s.review : { queue: due, total: due.length },
     ),
     [show, flip] = useState(false),
     [confirmation, confirmReview] = useState("");
+  const prompt = useRef<HTMLHeadingElement>(null);
+  const answer = useRef<HTMLParagraphElement>(null);
+  const { queue, total } = review;
   const c = cards.find((x) => x.id === queue[0]);
   function rate(days: number) {
     if (!c) return;
+    const next = { total, queue: days ? queue.slice(1) : [...queue.slice(1), c.id] };
     set((a) => ({
       ...a,
       due: { ...a.due, [c.id]: days ? Date.now() + days * 86400000 : 0 },
+      review: next,
     }));
-    queueSet(days ? queue.slice(1) : [...queue.slice(1), c.id]);
+    setReview(next);
     flip(false);
     confirmReview(
       days === 0 ? "Card moved to the end of the queue."
         : days === 1 ? "Scheduled for tomorrow."
         : "Scheduled for next week.",
     );
+    requestAnimationFrame(() => prompt.current?.focus());
   }
   return c ? (
-    <div className="reading">
+    <div className="flash-session">
+      <div className="review-meter">
+        <span>{queue.length === 1 ? "1 card left" : `${queue.length} cards left`}</span>
+        <progress aria-label="Cards scheduled this session" value={total - queue.length} max={total} />
+      </div>
       <div className="flash-confirmation" role="status">
         {confirmation && <span key={queue.join(",")}>{confirmation}</span>}
       </div>
-      <div className="flash">
+      <section className="flash" aria-labelledby="flash-prompt">
         <StudyIcon kind="layers" />
-        <span>{queue.length} in this review</span>
-        <h2>{c.front}</h2>
+        <h2 id="flash-prompt" tabIndex={-1} ref={prompt}>{c.front}</h2>
         {show ? (
-          <p className="reveal" aria-live="polite">{c.back}</p>
+          <p className="reveal" tabIndex={-1} ref={answer}>{c.back}</p>
         ) : (
-          <button className="cream" onClick={() => flip(true)}>
+          <button className="cream" onClick={() => {
+            flip(true);
+            requestAnimationFrame(() => answer.current?.focus());
+          }}>
             Reveal answer
           </button>
         )}
-      </div>
-      {show && (
-        <div className="actions">
-          <button onClick={() => rate(0)}>Again</button>
-          <button onClick={() => rate(1)}>Tomorrow</button>
-          <button onClick={() => rate(7)}>In a week</button>
-        </div>
-      )}
+        {show && (
+          <div className="flash-rating" role="group" aria-label="Schedule this card">
+            <button onClick={() => rate(0)}>Again</button>
+            <button onClick={() => rate(1)}>Tomorrow</button>
+            <button onClick={() => rate(7)}>In a week</button>
+          </div>
+        )}
+      </section>
     </div>
   ) : (
-    <section className="panel flash-complete" role="status">
+    <section className="panel flash-complete">
       <Check aria-hidden="true" />
-      <h2>Review complete</h2>
-      <p>Your next review dates are saved.</p>
+      <h2 tabIndex={-1} ref={prompt}>Review complete</h2>
+      <p role="status">Your next review dates are saved.</p>
       <button onClick={() => {
         confirmReview("");
-        queueSet(cards.map((x) => x.id));
+        const next = { queue: cards.map((x) => x.id), total: cards.length };
+        setReview(next);
+        set((state) => ({ ...state, review: next }));
+        requestAnimationFrame(() => prompt.current?.focus());
       }}>
         Review all cards
       </button>
@@ -635,96 +650,53 @@ function Quiz({
   r: Run;
   update: (v: Run) => void;
   read: (i: number) => void;
-  again: () => void;
+  again: (priority: number[]) => void;
 }) {
   const [sel, pick] = useState<number[]>([]),
     [now, tick] = useState(Date.now);
+  const promptRef = useRef<HTMLHeadingElement>(null);
+  const feedbackRef = useRef<HTMLDivElement>(null);
+  const wasDone = useRef(r.done);
   useEffect(() => {
     if (!r.mock || r.done) return;
     const id = setInterval(() => tick(Date.now()), 1000);
     return () => clearInterval(id);
   }, [r.mock, r.done]);
   useEffect(() => {
-    if (r.mock && !r.done && now >= r.end) update({ ...r, done: true });
-  }, [now, r.end, r.done]);
+    if (r.done && !wasDone.current) promptRef.current?.focus();
+    wasDone.current = r.done;
+  }, [r.done]);
   const q = questions[r.items[r.cursor]],
     ans = r.responses[r.cursor],
     v = ans ?? sel;
   const score = ans ? grade(q, ans) : 0;
   const label = (v: number) =>
     v === 1 ? "Correct" : v === 0 ? "Incorrect" : "Partially correct";
-  const result = (i: number) => {
-    const a = r.responses[i];
-    return a ? grade(questions[r.items[i]], a) : 0;
-  };
   if (r.done) {
-    const scored = r.items
-        .map((_, i) => i)
-        .filter((i) => !r.mock || i % 7 !== 6),
-      pct = Math.round(
-        (100 * scored.reduce((n, i) => n + result(i), 0)) / scored.length,
-      );
-    return (
-      <section className="result-screen">
-        <h2>Round complete</h2>
-        <p className="lead result-score">
-          {pct}% practice accuracy across {scored.length} scored scenarios.
-        </p>
-        <button className="primary" onClick={again}>
-          Practice these topics
-        </button>
-        <h3>Domain accuracy</h3>
-        <div className="result-domains">
-          {domains.map((d, n) => {
-            const ids = scored.filter(
-              (i) => lessons[questions[r.items[i]].lesson].d === n,
-            );
-            if (!ids.length) return null;
-            const pct = Math.round(
-              (100 * ids.reduce((a, i) => a + result(i), 0)) / ids.length,
-            );
-            return (
-              <div className="result-domain" key={d}>
-                <span>{d}</span>
-                <strong>{pct}%</strong>
-                <progress aria-label={`${d} accuracy`} value={pct} max={100} />
-              </div>
-            );
-          })}
-        </div>
-        <h3>Answer review</h3>
-        {r.items.map((id, i) => {
-          const x = questions[id];
-          return (
-            <details key={id}>
-              <summary>
-                Question {i + 1} ·{" "}
-                {r.responses[i] ? label(result(i)) : "Unanswered"}
-              </summary>
-              <p>{x.text}</p>
-              <p>
-                Your answer:{" "}
-                {r.responses[i]?.map((k) => x.options[k]).join(" / ") ||
-                  "Unanswered"}
-              </p>
-              <p>Expected: {x.key.map((k) => x.options[k]).join(" / ")}</p>
-              <p>{x.why}</p>
-              <button onClick={() => read(x.lesson)}>
-                Review {lessons[x.lesson].title}
-              </button>
-            </details>
-          );
-        })}
-      </section>
-    );
+    return <RoundReview run={r} heading={promptRef} read={read} again={again} />;
   }
-  function next() {
+  const secondsLeft = Math.max(0, Math.ceil((r.end - now) / 1000));
+  const minutes = Math.floor(secondsLeft / 60);
+  const seconds = String(secondsLeft % 60).padStart(2, "0");
+
+  function next(responses = r.responses) {
     pick([]);
     update(
       r.cursor === r.items.length - 1
-        ? { ...r, done: true }
-        : { ...r, cursor: r.cursor + 1 },
+        ? { ...r, responses, done: true }
+        : { ...r, responses, cursor: r.cursor + 1 },
     );
+    requestAnimationFrame(() => promptRef.current?.focus());
+  }
+  function submitAnswer() {
+    const responses = [...r.responses, sel];
+    if (r.mock) {
+      if (Date.now() >= r.end) update({ ...r, done: true });
+      else next(responses);
+      return;
+    }
+    update({ ...r, responses });
+    requestAnimationFrame(() => feedbackRef.current?.focus());
   }
   function select(i: number) {
     if (ans) return;
@@ -747,7 +719,7 @@ function Quiz({
           Question {r.cursor + 1} of {r.items.length}
         </strong>
         {r.mock ? (
-          <span>{Math.max(0, Math.ceil((r.end - now) / 60000))} min left</span>
+          <span className="mock-timer" role="timer" aria-label="Time remaining">{minutes}:{seconds} left</span>
         ) : (
           <span>
             {r.cursor < 3
@@ -758,15 +730,15 @@ function Quiz({
           </span>
         )}
       </div>
-      <progress value={r.cursor + 1} max={r.items.length} />
-      <h2 className="question-prompt" aria-live="polite" aria-atomic="true">
+      <progress aria-label="Round progress" value={r.cursor + 1} max={r.items.length} />
+      <h2 className="question-prompt" tabIndex={-1} ref={promptRef}>
         {q.text}
       </h2>
-      {q.mode !== "single" && (
+      {(r.mock || q.mode !== "single") && (
         <p>
           {q.mode === "pair"
             ? "Choose one decision and one reason."
-            : "Choose two answers."}
+            : q.mode === "multi" ? "Choose two answers." : "Choose one answer."}
         </p>
       )}
       {q.options.map((o, i) => (
@@ -780,7 +752,10 @@ function Quiz({
             className={"option " + (v.includes(i) ? "selected" : "")}
             onClick={() => select(i)}
           >
-            <b>{String.fromCharCode(65 + i)}</b>
+            <b>
+              <span className={v.includes(i) ? "sr-only" : undefined}>{String.fromCharCode(65 + i)}</span>
+              {v.includes(i) && <Check size={16} aria-hidden="true" />}
+            </b>
             {o}
           </button>
         </React.Fragment>
@@ -789,13 +764,9 @@ function Quiz({
         <button
           className="primary"
           disabled={sel.length !== q.key.length}
-          onClick={() => {
-            if (!r.mock || Date.now() < r.end)
-              update({ ...r, responses: [...r.responses, sel] });
-            else update({ ...r, done: true });
-          }}
+          onClick={submitAnswer}
         >
-          {r.mock ? "Save answer" : "Check answer"}
+          {r.mock ? r.cursor === r.items.length - 1 ? "Finish mock" : "Save and continue" : "Check answer"}
         </button>
       ) : (
         <>
@@ -803,6 +774,8 @@ function Quiz({
             <div
               role="status"
               className="feedback"
+              tabIndex={-1}
+              ref={feedbackRef}
               data-result={
                 score === 1 ? "correct" : score === 0 ? "incorrect" : "partial"
               }
@@ -829,7 +802,7 @@ function Quiz({
               )}
             </div>
           )}
-          <button className="primary" onClick={next}>
+          <button className="primary" onClick={() => next()}>
             {r.cursor === r.items.length - 1 ? "View results" : "Next question"}
           </button>
         </>
@@ -838,15 +811,34 @@ function Quiz({
   );
 }
 function Cheat({ read }: { read: (id: number) => void }) {
+  const sections = [
+    ["sheet-decisions", "Key concepts"],
+    ["sheet-examples", "Worked examples"],
+    ["sheet-comparison", "Agent vs. workflow"],
+    ["sheet-mistakes", "Common mistakes"],
+  ];
   return (
     <article className="reading sheet">
-      <p className="lead">
-        Claude reasons over the information your application supplies. Your code
-        connects it to the world, enforces permissions, and checks whether the
-        result is useful.
-      </p>
-      <h2>Eight decisions to remember</h2>
-      <ul>
+      <div className="sheet-intro">
+        <p>
+          Claude reasons over the information your application supplies. Your code
+          connects it to the world, enforces permissions, and checks whether the
+          result is useful.
+        </p>
+        <div className="sheet-index" role="group" aria-label="Jump to a cheat sheet section">
+          {sections.map(([id, label]) => (
+            <button key={id} type="button" onClick={() => {
+              const heading = document.getElementById(id);
+              heading?.focus({ preventScroll: true });
+              heading?.scrollIntoView({ block: "start" });
+            }}>
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+      <h2 id="sheet-decisions" tabIndex={-1}>Eight decisions to remember</h2>
+      <ul className="sheet-decisions">
         {[
           [
             0,
@@ -897,7 +889,7 @@ function Cheat({ read }: { read: (id: number) => void }) {
           </li>
         ))}
       </ul>
-      <h2>Three worked examples</h2>
+      <h2 id="sheet-examples" tabIndex={-1}>Three worked examples</h2>
       <p>
         <b>Loan application.</b> Identity, affordability and credit checks must
         run in order. Use a logged workflow so an auditor can verify each step.
@@ -911,13 +903,13 @@ function Cheat({ read }: { read: (id: number) => void }) {
         Keep reading until message_stop and inspect the stop reason to detect
         truncation.
       </p>
-      <h2>Who does what?</h2>
+      <h2 id="sheet-comparison" tabIndex={-1}>Who does what?</h2>
       <table>
         <thead>
           <tr>
-            <th>Decision</th>
-            <th>Workflow</th>
-            <th>Agent</th>
+            <th scope="col">Decision</th>
+            <th scope="col">Workflow</th>
+            <th scope="col">Agent</th>
           </tr>
         </thead>
         <tbody>
@@ -927,14 +919,14 @@ function Cheat({ read }: { read: (id: number) => void }) {
             ["Finish", "Final stage", "Goal or runtime limit"],
           ].map((r) => (
             <tr key={r[0]}>
-              {r.map((v, i) => (
-                <td key={i}>{v}</td>
-              ))}
+              <th scope="row">{r[0]}</th>
+              <td>{r[1]}</td>
+              <td>{r[2]}</td>
             </tr>
           ))}
         </tbody>
       </table>
-      <h2>Three common mistakes</h2>
+      <h2 id="sheet-mistakes" tabIndex={-1}>Three common mistakes</h2>
       <ol>
         <li>
           Trusting a prompt to enforce permissions. Check authorisation before
@@ -952,4 +944,3 @@ function Cheat({ read }: { read: (id: number) => void }) {
     </article>
   );
 }
-createRoot(document.getElementById("root")!).render(<App />);

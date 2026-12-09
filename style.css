@@ -843,16 +843,6 @@ main > h2 {
 .flash .cream:hover {
   background: color-mix(in srgb, var(--clay), var(--ink) 20%);
 }
-.reveal,
-.diagram p {
-  opacity: 1;
-  transform: translateY(0);
-  transition: opacity 180ms ease-out, transform 180ms var(--ease-out);
-  @starting-style {
-    opacity: 0;
-    transform: translateY(5px);
-  }
-}
 .practicegrid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1609,54 +1599,10 @@ h3,
   color: #8c6c31;
   font: 600 var(--section-size)/.82 var(--title);
 }
-.result-domains {
-  max-width: 680px;
-  margin: 10px 0 24px;
-}
-.result-domain {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  column-gap: 14px;
-  padding: 9px 0;
-  border-bottom: 1px solid #e5dfd2;
-  color: #4d6051;
-  font-size: var(--text-size);
-}
-.result-domain strong {
-  color: #715b2e;
-  font: 500 var(--text-size) var(--mono);
-}
-.result-domain progress {
-  grid-column: 1 / -1;
-  height: 5px;
-  margin-top: 6px;
-}
-.result-domain progress::-webkit-progress-value {
-  background: #b8944e;
-}
 .panel > .lead {
   color: #294332;
   font: 600 var(--display-size)/1 var(--title);
   letter-spacing: -.06em;
-}
-.result-screen {
-  opacity: 1;
-  transform: translateY(0);
-  transition: opacity 200ms ease-out, transform 220ms var(--ease-out);
-  @starting-style {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-}
-.result-score {
-  transform: scale(1);
-  transform-origin: left center;
-  transition: opacity 220ms ease-out, transform 240ms var(--ease-out);
-  @starting-style {
-    opacity: 0;
-    transform: scale(.97);
-  }
 }
 .panel > svg + h2 {
   margin-top: 12px;
@@ -1735,13 +1681,6 @@ h3,
 .feedback {
   border-radius: 9px;
   border-left: 3px solid #658267;
-  opacity: 1;
-  transform: translateY(0);
-  transition: opacity 160ms ease-out, transform 180ms var(--ease-out);
-  @starting-style {
-    opacity: 0;
-    transform: translateY(5px);
-  }
 }
 .flash {
   position: relative;

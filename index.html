@@ -8,30 +8,35 @@
     />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="theme-color" content="#173c31" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet" />
+    <script>
+      if (location.hash.length > 2 && location.hash.startsWith("#/")) {
+        document.documentElement.classList.add("study-link-opening");
+      }
+    </script>
+    <link rel="preload" as="image" href="./assets/herbarium-desk-mobile.avif" type="image/avif" media="(max-width: 600px) and (orientation: portrait)" fetchpriority="high" />
+    <link rel="preload" as="image" href="./assets/herbarium-desk.avif" type="image/avif" media="not all and (max-width: 600px) and (orientation: portrait)" fetchpriority="high" />
+    <link rel="preload" as="font" href="./node_modules/@fontsource-variable/fraunces/files/fraunces-latin-wght-normal.woff2" type="font/woff2" crossorigin />
+    <link rel="preload" as="font" href="./node_modules/@fontsource-variable/fraunces/files/fraunces-latin-wght-italic.woff2" type="font/woff2" crossorigin />
+    <meta property="og:title" content="Fieldnotes · Claude Developer Exam Prep" />
+    <meta property="og:description" content="An independent study guide with lessons, flashcards, and practice for the Claude Certified Developer – Foundations exam." />
+    <meta property="og:image" content="https://field-notes-teal.vercel.app/fieldnotes-cover.jpg" />
     <title>Fieldnotes · Claude Developer Study Guide</title>
     <style>
-      .opening-cover {
-        position: fixed;
-        inset: 0;
-        z-index: 50;
+      body { margin: 0; background: #19382d; }
+      #study-link-status { display: none; }
+      .study-link-opening #root { display: none; }
+      .study-link-opening #study-link-status {
         display: grid;
-        place-items: center;
-        background: #17382e;
-        color: #ecd29b;
-        pointer-events: none;
-        animation: open-fieldnotes 440ms cubic-bezier(.22, 1, .36, 1) both;
+        place-content: center;
+        justify-items: center;
+        min-height: 100svh;
+        padding: 1.5rem;
+        box-sizing: border-box;
+        background: #f4eee0;
+        color: #173c31;
+        font: 600 1rem/1.5 system-ui, sans-serif;
       }
-      .opening-cover svg { width: 44px; height: 44px; }
-      @keyframes open-fieldnotes {
-        0%, 34% { opacity: 1; }
-        to { opacity: 0; visibility: hidden; }
-      }
-      @media (prefers-reduced-motion: reduce) {
-        .opening-cover { display: none; }
-      }
+      #study-link-status button[hidden] { display: none; }
     </style>
     <link
       rel="icon"
@@ -39,13 +44,12 @@
     />
   </head>
   <body>
-    <div class="opening-cover" aria-hidden="true">
-      <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M6 9c6-1 10 1 14 4 4-3 8-5 14-4v20c-6-1-10 1-14 4-4-3-8-5-14-4Z"/>
-        <path d="M20 33V20m0 3c1-5 5-6 8-6-1 4-4 6-8 6Z"/>
-      </svg>
+    <noscript><p style="color: #fff9ea; padding: 1.5rem">Fieldnotes needs JavaScript to open lessons and save study progress.</p></noscript>
+    <div id="study-link-status">
+      <p role="status">Opening your study page…</p>
+      <button type="button" hidden>Reload page</button>
     </div>
     <div id="root"></div>
-    <script type="module" src="/main.tsx"></script>
+    <script type="module" src="/client.tsx"></script>
   </body>
 </html>

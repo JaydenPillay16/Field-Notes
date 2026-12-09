@@ -1,10 +1,12 @@
 import assert from "node:assert/strict";
-import { fresh, valid, makeRun, questions, scores } from "./state.ts";
+import { expireMocks, fresh, isScored, valid, makeRun, questions, scores } from "./state.ts";
 import { lessons, starterCards } from "./lessons.ts";
 import { mockBank, grade } from "./questions.ts";
 assert.equal(lessons.length, 24);
 assert.equal(starterCards.length, 20);
-assert.equal(mockBank.length, 70);
+assert.equal(mockBank.length, 86);
+assert.equal(new Set(mockBank.map((item) => item.id)).size, mockBank.length);
+assert.equal(scores(fresh()).reduce((total, score) => total + score.count, 0), 0);
 for (const q of Object.values(questions)) {
   assert.ok(q.why && q.options.every(Boolean));
   assert.equal(new Set(q.options).size, q.options.length);
@@ -27,11 +29,28 @@ for (const q of Object.values(questions)) {
 }
 for (let n = 0; n < 30; n++)
   for (const mock of [false, true]) {
-    const s = fresh(),
+    const s = { ...fresh(), checks: { 0: 0 } },
       r = makeRun(s, mock);
     s.runs.push(r);
     assert.ok(valid(s));
     assert.equal(r.items.length, mock ? 70 : 10);
+    if (mock) {
+      const counts = Array(8).fill(0);
+      const applied = new Set();
+      r.items.forEach((id, i) => {
+        if (!isScored(r, i)) return;
+        const question = questions[id];
+        const domain = lessons[question.lesson].d;
+        counts[domain]++;
+        if (question.options.length >= 4) applied.add(domain);
+      });
+      assert.deepEqual(counts, [10, 12, 5, 6, 7, 9, 5, 6]);
+      assert.equal(applied.size, 8);
+      assert.ok(r.items.some((id) => questions[id].mode === "multi"));
+      assert.equal(r.unscored.length, 10);
+      const retake = makeRun(s, true);
+      assert.ok(retake.items.some((id) => !r.items.includes(id)));
+    }
     for (let i = 0; i < r.items.length; i++) {
       r.cursor = i;
       r.responses.push(questions[r.items[i]].key);
@@ -47,6 +66,25 @@ for (let n = 0; n < 30; n++)
 assert.ok(!valid({ version: 2 }));
 assert.ok(!valid({ ...fresh(), lesson: -1 }));
 assert.ok(!valid({ ...fresh(), due: { 99: 0 } }));
+assert.ok(valid({ ...fresh(), review: { queue: [2, 0], total: 3 }, examDate: "2028-02-29" }));
+assert.ok(!valid({ ...fresh(), review: { queue: [1, 1], total: 3 } }));
+assert.ok(!valid({ ...fresh(), review: { queue: [99], total: 1 } }));
+assert.ok(!valid({ ...fresh(), examDate: "2027-02-29" }));
+assert.ok(!valid({ ...fresh(), examDate: "0000-01-01" }));
+const clock = 1800000000000;
+const timed = { ...makeRun(fresh(), true), end: clock };
+const saved = { ...fresh(), runs: [timed, makeRun(fresh(), false)] };
+assert.equal(expireMocks(saved, clock - 1), saved);
+const expired = expireMocks(saved, clock);
+assert.equal(expired.runs[0].done, true);
+assert.equal(expired.runs[0].responses, timed.responses);
+assert.equal(expired.runs[1], saved.runs[1]);
+assert.ok(valid(expired));
+const legacy = { ...timed, items: mockBank.slice(0, 70).map((item) => item.id) };
+delete legacy.unscored;
+assert.ok(valid({ ...fresh(), runs: [legacy] }));
+assert.deepEqual(legacy.items.map((_, i) => i).filter((i) => !isScored(legacy, i)), [6, 13, 20, 27, 34, 41, 48, 55, 62, 69]);
+assert.ok(!valid({ ...fresh(), runs: [{ ...timed, unscored: Array(10).fill(6) }] }));
 console.log(
   "Passed curriculum, question keys, partial credit, 60 simulated sessions, progress validation, and mock scoring.",
 );

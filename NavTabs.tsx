@@ -1,8 +1,10 @@
 import { useLayoutEffect, useRef, useState } from "react";
+import { followStudyLink } from "./study-navigation";
 
 type NavTabsProps<T extends string> = {
   items: readonly T[];
   selected: T;
+  hrefFor: (item: T) => string;
   onSelect: (item: T) => void;
 };
 
@@ -16,25 +18,29 @@ type IndicatorBounds = {
 export default function NavTabs<T extends string>({
   items,
   selected,
+  hrefFor,
   onSelect,
 }: NavTabsProps<T>) {
   const nav = useRef<HTMLElement>(null);
-  const buttons = useRef(new Map<T, HTMLButtonElement>());
+  const links = useRef(new Map<T, HTMLAnchorElement>());
   const [indicator, setIndicator] = useState<IndicatorBounds | null>(null);
 
   useLayoutEffect(() => {
     const currentNav = nav.current;
-    const currentButton = buttons.current.get(selected);
-    if (!currentNav || !currentButton) return;
+    const currentLink = links.current.get(selected);
+    if (!currentNav || !currentLink) {
+      setIndicator(null);
+      return;
+    }
 
     const updateIndicator = () => {
       const navBounds = currentNav.getBoundingClientRect();
-      const buttonBounds = currentButton.getBoundingClientRect();
+      const linkBounds = currentLink.getBoundingClientRect();
       setIndicator({
-        x: buttonBounds.left - navBounds.left,
-        y: buttonBounds.top - navBounds.top,
-        width: buttonBounds.width,
-        height: buttonBounds.height,
+        x: linkBounds.left - navBounds.left,
+        y: linkBounds.top - navBounds.top,
+        width: linkBounds.width,
+        height: linkBounds.height,
       });
     };
 
@@ -58,18 +64,18 @@ export default function NavTabs<T extends string>({
         />
       )}
       {items.map((item) => (
-        <button
+        <a
           aria-current={item === selected ? "page" : undefined}
+          href={hrefFor(item)}
           key={item}
-          onClick={() => onSelect(item)}
-          ref={(button) => {
-            if (button) buttons.current.set(item, button);
-            else buttons.current.delete(item);
+          onClick={(event) => followStudyLink(event, () => onSelect(item))}
+          ref={(link) => {
+            if (link) links.current.set(item, link);
+            else links.current.delete(item);
           }}
-          type="button"
         >
           {item}
-        </button>
+        </a>
       ))}
     </nav>
   );

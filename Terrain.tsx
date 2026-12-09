@@ -1,54 +1,23 @@
-// Isolines sampled from a smooth elevation field using marching squares.
-function elevation(x: number, y: number) {
-  const peak = (a: number, b: number, w: number, h: number) =>
-    Math.exp(-(((x - a) / w) ** 2 + ((y - b) / h) ** 2));
-  return (
-    1.7 * peak(114, 116, 57, 80) +
-    1.3 * peak(183, 107, 48, 46) +
-    1.8 * peak(239, 55, 66, 69) +
-    0.7 * peak(-8, 230, 64, 84) +
-    0.09 * Math.sin(x / 17 + y / 23) +
-    0.055 * Math.cos(y / 9 - x / 23)
-  );
-}
-function contour(h: number) {
-  const lines = [];
-  for (let y = -6; y < 259; y += 5)
-    for (let x = -6; x < 368; x += 5) {
-      const pts = [
-        [x, y],
-        [x + 5, y],
-        [x + 5, y + 5],
-        [x, y + 5],
-      ];
-      const hits = [];
-      for (let j = 0; j < 4; j++) {
-        const a = pts[j],
-          b = pts[(j + 1) % 4],
-          u = elevation(a[0], a[1]),
-          v = elevation(b[0], b[1]);
-        if (u < h === v < h) continue;
-        const t = (h - u) / (v - u);
-        hits.push(
-          (a[0] + (b[0] - a[0]) * t).toFixed(1) +
-            " " +
-            (a[1] + (b[1] - a[1]) * t).toFixed(1),
-        );
-      }
-      for (let j = 1; j < hits.length; j += 2)
-        lines.push("M" + hits[j - 1] + "L" + hits[j]);
-    }
-  return lines.join("");
-}
-const lines = Array.from({ length: 22 }, (_, i) => contour(0.08 + i * 0.095));
-export const loopSteps = [
-  ["Decide", "Claude chooses the lookup tool and supplies the order ID."],
-  ["Act", "The application checks permission and runs the lookup."],
-  ["Observe", "Claude reads the result and decides whether it can answer."],
-] as const;
+const ridge = "M-58-12C-50-47-22-55 2-48S48-31 57-9C70 23 42 52 14 55S-66 29-58-12Z";
+const rings = [0.31, 0.47, 0.63, 0.8, 1, 1.22, 1.45, 1.72, 2];
+const routeToTool = "M65 169C91 132 142 156 160 115";
+const routeToAnswer = "M160 115C183 76 221 94 252 57";
+const routeToClarification = "M160 115C206 117 211 170 270 166";
+export const loopSteps = ["Decide", "Act", "Observe"] as const;
+export type LoopStep = (typeof loopSteps)[number];
 
-export default function Terrain({ step }: { step: number }) {
-  const trailProgress = [0.025, 0.53, 1][step] ?? 0.025;
+export default function Terrain({ step, denied }: { step: LoopStep; denied: boolean }) {
+  const waypoints = [
+    { x: 65, y: 169, label: "Decide", active: step === "Decide" },
+    { x: 160, y: 115, label: "Act", active: step === "Act" },
+    { x: 252, y: 57, label: "Answer", active: step === "Observe" && !denied },
+    { x: 270, y: 166, label: "Clarify", active: step === "Observe" && denied },
+  ];
+  const routes = [
+    { path: routeToTool, travelled: step !== "Decide", blocked: false },
+    { path: routeToAnswer, travelled: step === "Observe" && !denied, blocked: false },
+    { path: routeToClarification, travelled: step === "Observe" && denied, blocked: true },
+  ];
   return (
     <svg className="terrain" viewBox="0 0 360 252" aria-hidden="true">
       <defs>
@@ -67,36 +36,27 @@ export default function Terrain({ step }: { step: number }) {
         </pattern>
       </defs>
       <rect width="360" height="252" fill="url(#survey)" />
-      <g fill="none" stroke="currentColor">
-        {lines.map((d, i) => (
-          <path
-            d={d}
-            key={i}
-            strokeWidth={i % 4 === 0 ? 1.2 : 0.72}
-            opacity={i % 4 === 0 ? 0.8 : 0.55}
-          />
+      <g fill="none" stroke="currentColor" opacity=".34">
+        {["translate(52 177) rotate(12)", "translate(248 63) rotate(-22)"].map((position) => (
+          <g key={position} transform={position}>
+            {rings.map((scale) => (
+              <path key={scale} d={ridge} transform={`scale(${scale} ${scale * .84})`} vectorEffect="non-scaling-stroke" />
+            ))}
+          </g>
         ))}
       </g>
-      <path
-        d="M80 169C83 126 164 159 167 116S221 99 244 58"
-        className="trail"
-      />
-      <path
-        d="M80 169C83 126 164 159 167 116S221 99 244 58"
-        className="trail-progress"
-        pathLength={1}
-        strokeDasharray={1}
-        strokeDashoffset={1 - trailProgress}
-      />
-      {[
-        [76, 164],
-        [167, 116],
-        [244, 58],
-      ].map(([x, y], i) => (
-        <g transform={`translate(${x} ${y})`} key={i} data-active={step === i}>
+      {routes.map(({ path, travelled, blocked }) => (
+        <g key={path} data-blocked={blocked}>
+          <path d={path} className="trail" />
+          <path d={path} className="trail-progress" pathLength={1} strokeDasharray={1} strokeDashoffset={travelled ? 0 : 1} />
+        </g>
+      ))}
+      {waypoints.map(({ x, y, label, active }) => (
+        <g transform={`translate(${x} ${y})`} key={label} data-active={active} data-stage={label}>
           <circle r="19" className="map-halo" />
           <circle r="13" className="map-pin" />
-          <circle r="3" fill="currentColor" />
+          <circle r="3" className="map-center" />
+          <text x="0" y="30" textAnchor="middle" className="map-stage">{label}</text>
         </g>
       ))}
       <g transform="translate(323 142)" fill="none" stroke="currentColor">

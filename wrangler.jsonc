@@ -1,0 +1,19 @@
+{
+  "name": "fieldnotes-study",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-09",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "fieldnotes-study",
+      "database_id": "00000000-0000-0000-0000-000000000000"
+    }
+  ],
+  "send_email": [{ "name": "EMAIL" }]
+}

@@ -1,5 +1,6 @@
 import { diagnosis } from "./cases.ts";
 import { lessons } from "./lessons.ts";
+import { mockCases } from "./mock-cases.ts";
 export type Q = {
   id: string;
   lesson: number;
@@ -170,7 +171,7 @@ const mockRows = `0|A claims pipeline has legally ordered stages. How should a t
 23|An application needs a single private pricing calculation with validated inputs. What is the simplest suitable mechanism?|A narrow custom tool|A separate autonomous agent for every argument|An unrelated shared Skill
 22|A knowledge assistant needs user-selected reusable templates from an MCP server. Which primitive fits?|Prompts|A client secret|A vector index
 23|A built-in capability already satisfies the requirement and permission constraints. Which choice minimises maintenance?|Use that built-in capability|Duplicate it behind several wrappers|Create a second protocol`;
-export const mockBank: Q[] = mockRows.split("\n").map((line, n) => {
+const introductoryMockItems: Q[] = mockRows.split("\n").map((line, n) => {
   const [id, text, answer, b, c] = line.split("|"),
     lesson = Number(id),
     v = n % 3,
@@ -185,6 +186,7 @@ export const mockBank: Q[] = mockRows.split("\n").map((line, n) => {
     mode: "single",
   };
 });
+export const mockBank = [...introductoryMockItems, ...mockCases];
 export function grade(q: Q, answers: number[]) {
   return answers.filter((x) => q.key.includes(x)).length / q.key.length;
 }
