@@ -37,6 +37,68 @@
         font: 600 1rem/1.5 system-ui, sans-serif;
       }
       #study-link-status button[hidden] { display: none; }
+      .field-trip { display: none; }
+      @media screen and (prefers-reduced-motion: no-preference) {
+        .field-trip {
+          position: fixed;
+          inset: 0;
+          z-index: 1000;
+          display: block;
+          overflow: hidden;
+          pointer-events: none;
+          contain: strict;
+          --trip-duration: 1.15s;
+          --trip-ease: cubic-bezier(.45,.02,.22,1);
+          animation: finish-trip var(--trip-duration) step-end forwards;
+        }
+        .field-trip__paper {
+          position: absolute;
+          inset: 0 auto 0 0;
+          width: calc(100% + 120px);
+          background: #f3e6cf;
+          border-left: 1px solid #ddc39a;
+          animation: open-trip var(--trip-duration) var(--trip-ease) both;
+        }
+        .field-trip__paper::after {
+          content: "";
+          position: absolute;
+          top: 57%;
+          left: 0;
+          right: 0;
+          height: 1px;
+          background: #c9ad82;
+        }
+        .field-trip__van {
+          position: absolute;
+          z-index: 1;
+          left: 0;
+          bottom: 43%;
+          width: clamp(94px, 12vw, 150px);
+          transform: translate(-50%, 2px);
+        }
+        .field-trip__landscape {
+          position: absolute;
+          inset: 0;
+          overflow: hidden;
+        }
+        .field-trip__hills {
+          position: absolute;
+          left: calc(92vw - min(44vw, 430px));
+          bottom: 43%;
+          width: min(44vw, 430px);
+          animation: pass-hills var(--trip-duration) var(--trip-ease) both;
+        }
+        @keyframes pass-hills {
+          from { transform: translateX(100px); }
+          to { transform: translateX(calc(-100vw - 100px)); }
+        }
+        @keyframes open-trip {
+          from { transform: translateX(-100px); }
+          to { transform: translateX(calc(100vw + 100px)); }
+        }
+        @keyframes finish-trip { to { visibility: hidden; } }
+        body:focus-within .field-trip { visibility: hidden; }
+      }
     </style>
     <link
       rel="icon"
@@ -44,6 +106,31 @@
     />
   </head>
   <body>
+    <div class="field-trip" aria-hidden="true">
+      <div class="field-trip__paper">
+        <div class="field-trip__landscape">
+          <svg class="field-trip__hills" viewBox="0 0 360 96" fill="none" focusable="false">
+            <circle cx="244" cy="48" r="30" fill="#e7b468"/>
+            <path d="M0 96Q65 93 112 72T206 72Q265 94 311 81T360 96Z" fill="#d8c49c"/>
+            <path d="M74 96Q137 86 164 88T232 86Q279 73 308 81T360 96Z" fill="#b8b998"/>
+          </svg>
+        </div>
+        <svg class="field-trip__van" viewBox="0 0 116 62" fill="none" focusable="false">
+          <g stroke="#2f473a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+            <path d="M12 44V24q0-6 7-6h51q5 0 8 4l13 15 12 3q4 1 4 5v7H11Z" fill="#d49b69"/>
+            <path d="M12 36h78l13 4q4 1 4 5v7H11l1-16Z" fill="#47705c"/>
+            <path d="M19 24h19v10H19zm25 0h18v10H44zm24 0h6l9 10H68Z" fill="#f4e6c8"/>
+            <path d="M22 17v-3m38 3v-3M18 13h47" />
+            <rect x="28" y="6" width="28" height="7" rx="2" fill="#b9794d"/>
+            <path d="M34 7v5m15-5v5" stroke="#f6d597"/>
+            <path d="M66 38v10m5-9h4m25 5h5" stroke="#ecce98"/>
+            <path d="M9 51h8m84 0h8" stroke="#bcb8a8" stroke-width="4"/>
+            <g fill="#344136"><circle cx="29" cy="51" r="9"/><circle cx="88" cy="51" r="9"/></g>
+            <g fill="#e7cf9f"><circle cx="29" cy="51" r="4"/><circle cx="88" cy="51" r="4"/></g>
+          </g>
+        </svg>
+      </div>
+    </div>
     <noscript><p style="color: #fff9ea; padding: 1.5rem">Fieldnotes needs JavaScript to open lessons and save study progress.</p></noscript>
     <div id="study-link-status">
       <p role="status">Opening your study page…</p>
