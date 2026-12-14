@@ -459,7 +459,18 @@ export default function App({ heroImages, requestedMenu = false }: { heroImages?
               </p>
               <h2>Study history</h2>
               {s.runs.length === 0 ? (
-                <p>Your completed rounds will appear here.</p>
+                <section className="practice-history-empty" aria-label="No practice history yet">
+                  <svg viewBox="0 0 96 76" aria-hidden="true">
+                    <path className="history-mountain" d="m4 63 23-30 13 16 15-24 37 38Z" />
+                    <path className="history-page" d="M28 39h40a5 5 0 0 1 5 5v27H23V44a5 5 0 0 1 5-5Z" />
+                    <path className="history-line" d="M33 49h30M33 57h22M33 64h16" />
+                    <circle className="history-sun" cx="73" cy="19" r="9" />
+                  </svg>
+                  <div>
+                    <strong>Your first scorecard starts here</strong>
+                    <p>Finish a challenge or timed mock and your results will be saved here for review.</p>
+                  </div>
+                </section>
               ) : (
                 s.runs.map((r, i) => (
                   <button key={i} className="domainrow" onClick={() => take(i)}>

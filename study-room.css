@@ -241,6 +241,24 @@ main.fieldnotes-page {
 .fieldnotes-page .practice-mode p { max-width: 43ch; }
 .fieldnotes-page .practice-mode .primary { margin-top: .25rem; }
 .fieldnotes-page .benchmark { color: var(--study-muted); }
+.practice-history-empty {
+  display: flex;
+  align-items: center;
+  gap: clamp(.85rem, 2.5vw, 1.5rem);
+  width: min(100%, 46rem);
+  min-height: 7rem;
+  padding: 1rem 1.3rem;
+  border: 1px solid var(--study-rule);
+  border-radius: var(--study-radius);
+  background: linear-gradient(112deg, var(--study-sage), var(--study-paper) 72%);
+}
+.practice-history-empty svg { width: 5.25rem; flex: 0 0 5.25rem; }
+.history-mountain { fill: #78927a; opacity: .76; }
+.history-page { fill: var(--study-paper); stroke: #78927a; stroke-width: 2; }
+.history-line { stroke: #98aa91; stroke-width: 2; stroke-linecap: round; }
+.history-sun { fill: #e7c879; }
+.practice-history-empty strong { display: block; font: 500 1.25rem/1.2 var(--title); color: var(--ink); }
+.practice-history-empty p { max-width: 42ch; margin: .35rem 0 0; color: var(--study-muted); }
 .fieldnotes-page .quiz { max-width: 58rem; padding: clamp(.8rem, 3vw, 2rem); }
 .fieldnotes-page .question-prompt { max-width: 45ch; font-size: clamp(1.45rem, 2.25vw, 2.2rem); }
 .fieldnotes-page .quiz .option { padding: .75rem .85rem; }
@@ -554,6 +572,9 @@ main.fieldnotes-page {
 }
 
 @media (max-width: 490px) {
+  .practice-history-empty { align-items: flex-start; padding: .9rem; }
+  .practice-history-empty svg { width: 3.8rem; flex-basis: 3.8rem; }
+  .practice-history-empty strong { font-size: 1.05rem; }
   .round-summary { align-items: start; }
   .round-score { width: 4.75rem; }
   .round-breakdown { grid-template-columns: repeat(2, minmax(0, 1fr)); }
