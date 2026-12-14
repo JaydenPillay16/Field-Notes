@@ -33,7 +33,8 @@
   --desk-gutter: clamp(1.25rem, 5vw, 5rem);
   --reveal-ease: cubic-bezier(.22, 1, .36, 1);
   --header-height: 72px;
-  --glass: rgb(248 246 237 / 72%);
+  --glass: rgb(248 246 237 / 84%);
+  --muted: #4f6056;
   --glass-edge: rgb(255 253 247 / 68%);
   --gold-light: #ecd29b;
   font-size: var(--text-size);
@@ -337,9 +338,9 @@ main.fieldnotes-page {
 .study-glyph__inlay { fill: var(--icon-inlay, currentColor); opacity: var(--inlay-opacity, .17); }
 
 .study-icon {
-  --icon-ink: #244c3c;
-  --icon-ground: #e7eee1;
-  --icon-edge: #ccd9c8;
+  --icon-ink: #163f32;
+  --icon-ground: #dcebd9;
+  --icon-edge: #b4cbb1;
   --icon-inlay: #9cb98f;
   --inlay-opacity: .72;
   display: inline-grid;
@@ -356,9 +357,9 @@ main.fieldnotes-page {
 .study-icon > .study-glyph { width: 25px; height: 25px; }
 .study-icon--compact { width: 36px; height: 36px; border-radius: 10px; }
 .study-icon--compact > .study-glyph { width: 22px; height: 22px; }
-.study-icon[data-tone="wheat"] { --icon-ground: #f6edda; --icon-edge: #e4d6b5; --icon-ink: #5e4826; --icon-inlay: #d7ae62; }
-.study-icon[data-tone="clay"] { --icon-ground: #f5e8de; --icon-edge: #e4cfc0; --icon-ink: #784236; --icon-inlay: #d7a68d; }
-.study-icon[data-tone="mist"] { --icon-ground: #e6efeb; --icon-edge: #ccdad5; --icon-ink: #285350; --icon-inlay: #a0c0b4; }
+.study-icon[data-tone="wheat"] { --icon-ground: #faeac6; --icon-edge: #dbc18a; --icon-ink: #5a3b12; --icon-inlay: #d7a650; }
+.study-icon[data-tone="clay"] { --icon-ground: #f8e0d3; --icon-edge: #dfb69f; --icon-ink: #6d3328; --icon-inlay: #d59273; }
+.study-icon[data-tone="mist"] { --icon-ground: #d9ebe7; --icon-edge: #a8ccc5; --icon-ink: #174844; --icon-inlay: #85b5aa; }
 .desk-tool.recall .study-icon { width: 52px; height: 52px; margin-bottom: .35rem; }
 .desk-tool.recall .study-icon > .study-glyph { width: 30px; height: 30px; }
 .flash > .study-icon { margin-bottom: 1rem; }

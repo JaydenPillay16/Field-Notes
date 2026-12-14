@@ -203,3 +203,60 @@
   .fieldnotes-nav-wrap.is-open { max-height: calc(100dvh - var(--header-height)); overflow-y: auto; }
   .desk-loop-art .terrain { max-height: none; }
 }
+
+@media screen {
+  :root:not([data-theme="dark"]) {
+    --study-outline: #819285;
+  }
+  :root:not([data-theme="dark"]) .account-actions button:disabled {
+    background: #e7e9df;
+    color: #4e5c52;
+    border-color: #b6bfb1;
+  }
+  :root:not([data-theme="dark"]) :is(.account-form input, .resource-controls select, .syllabus-search input, .syllabus-picker select, .ccdv-mobile-index select, .desk-exam input) {
+    border-color: var(--study-outline);
+  }
+  :root:not([data-theme="dark"]) .desk-loop-art { background: #e0ead8; }
+  :root:not([data-theme="dark"]) .desk-loop-art .terrain { color: #415f4c; }
+  :root:not([data-theme="dark"]) .terrain > g[opacity] { opacity: .19; }
+  :root:not([data-theme="dark"]) .desk-loop .trail { stroke: #4d6b58; }
+  :root:not([data-theme="dark"]) .desk-loop .map-stage {
+    fill: #14392d;
+    stroke: #e0ead8;
+    stroke-width: 5px;
+    paint-order: stroke;
+    font-size: .93rem;
+  }
+  :root:not([data-theme="dark"]) .desk-loop [data-active="true"] .map-stage { fill: #673813; }
+  :root:not([data-theme="dark"]) .desk-loop [data-active="true"] .map-pin { stroke: #75431c; }
+  :root:not([data-theme="dark"]) .desk-loop [data-active="true"] .map-symbol { color: #422509; }
+  :root:not([data-theme="dark"]) .desk-loop .map-halo { fill: #fff5dc; }
+  :root:not([data-theme="dark"]) .lesson-reading .steps button:not([aria-pressed="true"]) {
+    background: #fffef9;
+    border-color: #94a797;
+  }
+  :root:not([data-theme="dark"]) .lesson-reading .diagram p {
+    border-top: 1px solid #b6c7b4;
+    margin-top: 1rem;
+    padding-top: .8rem;
+    line-height: 1.6;
+  }
+  :root:not([data-theme="dark"]) .fieldnotes-page .option.selected {
+    border-color: #315a45;
+    box-shadow: inset 0 0 0 1px #315a45;
+    background: #e0ecdc;
+  }
+  :root:not([data-theme="dark"]) .fieldnotes-page .mock-quiz .option.selected {
+    background: #f8e5ad;
+    border-color: #f5d58c;
+    box-shadow: inset 0 0 0 1px #946326;
+  }
+  :root:not([data-theme="dark"]) .fieldnotes-page .quiz .option.selected b {
+    color: #fffdf7;
+    background: #183e32;
+  }
+  :root:not([data-theme="dark"]) .desk-tool .study-icon { background: #fffdf6; }
+  :root:not([data-theme="dark"]) .flash-session .flash { box-shadow: 0 4px 0 #e7dfce, 0 8px 0 #eee8d9, 0 12px 28px #49371b0c; }
+  :root:not([data-theme="dark"]) .fieldnotes-page progress,
+  :root:not([data-theme="dark"]) .desk-progress progress { accent-color: #315a45; }
+}
