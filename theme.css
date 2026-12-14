@@ -290,26 +290,27 @@
   :root:not([data-theme="dark"]) .ambient-sky::after {
     content: "";
     position: absolute;
-    left: -32px;
-    top: 13%;
-    width: clamp(16px, 1.7vw, 25px);
+    left: 11%;
+    top: -30px;
+    width: clamp(21px, 2vw, 29px);
     aspect-ratio: 1;
     background: url("./drifting-leaf.svg") center / contain no-repeat;
     opacity: 0;
-    animation: leaf-breeze 38s 2s linear infinite, leaf-turn 4s ease-in-out infinite alternate;
+    animation: leaf-fall 29s 3s ease-in infinite, leaf-turn 5s ease-in-out infinite alternate;
   }
   :root:not([data-theme="dark"]) .ambient-sky::after {
-    top: 51%;
-    width: clamp(13px, 1.3vw, 19px);
+    left: 68%;
+    top: -30px;
+    width: clamp(17px, 1.65vw, 24px);
     filter: sepia(.72) saturate(1.65);
-    animation-delay: 21s, -2s;
-    animation-duration: 38s, 3s;
+    animation-delay: 15s, -2s;
+    animation-duration: 35s, 4s;
   }
-  @keyframes leaf-breeze {
+  @keyframes leaf-fall {
     0% { translate: 0 0; opacity: 0; }
-    5% { opacity: .58; }
-    27% { opacity: .48; }
-    34%, 100% { translate: calc(100vw + 64px) 31vh; opacity: 0; }
+    7% { opacity: .78; }
+    65% { opacity: .66; }
+    83%, 100% { translate: 11vw 112vh; opacity: 0; }
   }
   @keyframes leaf-turn {
     from { transform: translateY(-1.6vh) rotate(-35deg) rotateX(15deg); }
