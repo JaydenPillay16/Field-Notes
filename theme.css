@@ -261,28 +261,61 @@
   :root:not([data-theme="dark"]) .desk-progress progress { accent-color: #315a45; }
 }
 
-.night-sky { display: none; }
+.ambient-sky { display: none; }
 @media screen {
-  [data-theme="dark"] body { isolation: isolate; }
-  [data-theme="dark"] .night-sky {
+  body { isolation: isolate; }
+  .ambient-sky {
     display: block;
     position: fixed;
     z-index: -1;
     inset: 0;
     overflow: hidden;
     pointer-events: none;
+  }
+  [data-theme="dark"] .ambient-sky {
     background-image: url("./night-stars.svg");
   }
-  [data-theme="dark"] .herbarium-hero .night-sky {
+  .herbarium-hero .ambient-sky {
     position: absolute;
     z-index: auto;
+  }
+  [data-theme="dark"] .herbarium-hero .ambient-sky {
     mask-image: linear-gradient(105deg, black 15%, transparent 68%);
   }
-  [data-theme="dark"] .herbarium-opening { position: relative; }
+  .herbarium-opening { position: relative; }
 }
 
 @media screen and (prefers-reduced-motion: no-preference) {
-  [data-theme="dark"] .night-sky::before {
+  :root:not([data-theme="dark"]) .ambient-sky::before,
+  :root:not([data-theme="dark"]) .ambient-sky::after {
+    content: "";
+    position: absolute;
+    left: -32px;
+    top: 13%;
+    width: clamp(16px, 1.7vw, 25px);
+    aspect-ratio: 1;
+    background: url("./drifting-leaf.svg") center / contain no-repeat;
+    opacity: 0;
+    animation: leaf-breeze 38s 2s linear infinite, leaf-turn 4s ease-in-out infinite alternate;
+  }
+  :root:not([data-theme="dark"]) .ambient-sky::after {
+    top: 51%;
+    width: clamp(13px, 1.3vw, 19px);
+    filter: sepia(.72) saturate(1.65);
+    animation-delay: 21s, -2s;
+    animation-duration: 38s, 3s;
+  }
+  @keyframes leaf-breeze {
+    0% { translate: 0 0; opacity: 0; }
+    5% { opacity: .58; }
+    27% { opacity: .48; }
+    34%, 100% { translate: calc(100vw + 64px) 31vh; opacity: 0; }
+  }
+  @keyframes leaf-turn {
+    from { transform: translateY(-1.6vh) rotate(-35deg) rotateX(15deg); }
+    to { transform: translateY(1.6vh) rotate(70deg) rotateX(58deg); }
+  }
+  [data-theme="dark"] .ambient-sky::before {
     content: "";
     position: absolute;
     inset: 0;
@@ -292,7 +325,7 @@
     mask-image: linear-gradient(118deg, black, #0003, black) 0 0 / 673px 541px;
     animation: starlight 7s ease-in-out infinite;
   }
-  [data-theme="dark"] .night-sky::after {
+  [data-theme="dark"] .ambient-sky::after {
     content: "";
     position: absolute;
     top: max(82px, 12%);
