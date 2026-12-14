@@ -59,6 +59,7 @@ export default function StudyDesk({
           <source media={mobileHeroMedia} srcSet={heroImages?.mobile ?? herbariumMobile} />
           <img className="herbarium-photo" src={heroImages?.desktop ?? herbarium} width={1774} height={887} alt="" fetchPriority="high" />
         </picture>
+        <div className="night-sky" aria-hidden="true" />
         <div className="herbarium-opening desk-width">
           <div className="herbarium-title">
             <h1 id="desk-title" tabIndex={-1} ref={heading}>

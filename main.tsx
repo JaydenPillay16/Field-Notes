@@ -269,6 +269,7 @@ export default function App({ heroImages, requestedMenu = false }: { heroImages?
   );
   return (
     <div className={entry ? "fieldnotes-app account-entry" : "fieldnotes-app"}>
+      <div className="night-sky" aria-hidden="true" />
       <a className="skip-link" href="#main-content" tabIndex={0} onClick={(event) => followStudyLink(event, () => {
         main.current?.focus({ preventScroll: true });
         main.current?.scrollIntoView({ block: "start" });
