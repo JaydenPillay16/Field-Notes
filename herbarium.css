@@ -505,6 +505,12 @@ main.fieldnotes-page {
   border-radius: .8rem;
 }
 .desk-progress p { margin: .25rem 0 0; }
+.progress-heading { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.progress-heading svg { flex: none; width: min(22%, 78px); }
+@media (prefers-reduced-motion: no-preference) {
+  .progress-leaf { animation: unfold-leaf 440ms cubic-bezier(.2,.75,.2,1) backwards; transition: opacity .3s; }
+  @keyframes unfold-leaf { from { transform: scale(.2); opacity: 0; } }
+}
 .desk-progress progress { display: block; margin: 0; width: 100%; }
 .desk-progress:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
 .desk-review { border-top: 1px solid #d5ccba; padding-top: .85rem; }

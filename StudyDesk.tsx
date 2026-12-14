@@ -134,9 +134,22 @@ export default function StudyDesk({
             <button className="desk-text-button" onClick={() => openDomain(-1)}>View all domains</button>
           </section>
           <section className="desk-progress" id="study-progress" tabIndex={-1} aria-labelledby="desk-progress-title">
-            <div>
-              <h2 id="desk-progress-title">Your progress</h2>
-              <p><strong>{completed} of {lessons.length}</strong> objectives checked</p>
+            <div className="progress-heading">
+              <div>
+                <h2 id="desk-progress-title">Your progress</h2>
+                <p><strong>{completed} of {lessons.length}</strong> objectives checked</p>
+              </div>
+              <svg aria-hidden="true" width="78" height="76" viewBox="0 0 78 76" fill="none">
+                <path d="M10 72Q40 55 57 14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+                {[ [22,64,-105], [27,59,16], [34,51,-99], [40,43,5], [46,35,-89], [51,26,-14], [55,19,-55] ].map(([x,y,angle], i) => (
+                  <g key={i} transform={`translate(${x} ${y}) rotate(${angle})`}>
+                    <path className="progress-leaf" d="M0 0Q8 -14 23 -5Q15 7 0 0Z" fill="currentColor"
+                      opacity={.18 + .77 * Math.max(0, Math.min(1, completed * 7 / lessons.length - i))}
+                      style={{ animationDelay: `${i * 45}ms` }} />
+                    <path d="M0 0L17 -4" stroke="var(--study-paper)" strokeWidth=".9" />
+                  </g>
+                ))}
+              </svg>
             </div>
             <div className="desk-progress-meter">
               <progress aria-label="Objectives checked" value={completed} max={lessons.length} />

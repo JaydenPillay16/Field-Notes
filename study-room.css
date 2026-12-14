@@ -633,7 +633,18 @@ main.fieldnotes-page {
 }
 .account-entry {
   min-height: 100svh;
-  background: linear-gradient(90deg, #142e2470, #142e2414), url("./assets/herbarium-desk.webp") center / cover;
+  --desk-wash: linear-gradient(90deg, #142e2470, #142e2414);
+  background: var(--desk-wash), url("./assets/herbarium-desk.webp") center / cover;
+  background-image: var(--desk-wash), image-set(url("./assets/herbarium-desk.avif") type("image/avif"), url("./assets/herbarium-desk.webp") type("image/webp"));
+}
+@media (max-width: 600px) and (orientation: portrait) {
+  .account-entry {
+    background-image: var(--desk-wash), url("./assets/herbarium-desk-mobile.webp");
+    background-image: var(--desk-wash), image-set(url("./assets/herbarium-desk-mobile.avif") type("image/avif"), url("./assets/herbarium-desk-mobile.webp") type("image/webp"));
+  }
+}
+@media (min-width: 960px) {
+  .account-entry main.fieldnotes-page { margin-inline: clamp(4rem, 12vw, 20rem) auto; }
 }
 .account-entry .fieldnotes-nav-wrap, .account-entry .fieldnotes-menu,
 .account-entry .fieldnotes-footer { display: none; }
@@ -647,10 +658,20 @@ main.fieldnotes-page {
   border: none;
   border-radius: 1.4rem 1.4rem 0 0;
   margin: 0;
-  padding: 1.8rem 1rem .6rem;
-  text-align: center;
+  display: flex;
+  align-items: center;
+  gap: .9rem;
+  padding: 1.65rem clamp(1.2rem, 5vw, 2rem) .7rem;
+  text-align: left;
 }
-.account-entry .pagehead h1 { font-size: clamp(2rem, 6vw, 2.7rem); margin: auto; }
+.account-entry .pagehead img { width: clamp(2.8rem, 14vw, 4rem); height: auto; }
+.account-entry .pagehead h1 {
+  font-size: clamp(1rem, 4.65vw, 1.52rem);
+  line-height: 1.18;
+  letter-spacing: -.035em;
+  margin: 0;
+}
+.account-entry .pagehead em { display: block; font-weight: 450; color: var(--muted); }
 .account-entry .account-layout {
   display: block;
   padding: .65rem clamp(1.2rem, 5vw, 2rem) 1.6rem;
@@ -659,6 +680,7 @@ main.fieldnotes-page {
   box-shadow: 0 25px 55px #10271e38;
 }
 .account-entry .account-card { border: 0; padding: 0; }
+.account-entry .account-card:has(> p[role="status"]:only-child) { min-height: 23rem; }
 .account-entry .account-modes { display: grid; grid-template-columns: 1fr 1fr; text-align: center; }
 .account-entry .account-modes a { justify-content: center; padding-inline: .3rem; }
 .account-entry .account-form .primary { width: 100%; justify-content: center; }

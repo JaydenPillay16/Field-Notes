@@ -385,9 +385,10 @@ export default function App({ heroImages, requestedMenu = false }: { heroImages?
           />
         ) : (
           <header className="pagehead">
+            {entry && <img src={examBadge} width="64" height="64" alt="" />}
             {!openedLesson && runId === null && !entry && <Landscape section={page} />}
             <h1 tabIndex={-1} ref={heading}>
-              {openedLesson
+              {entry ? <>Claude Certified Developer <em>Foundations</em></> : openedLesson
                 ? openedLesson.title
                 : page === "Practice" && runId !== null
                   ? s.runs[runId].done ? "Practice results" : s.runs[runId].mock ? "Timed mock" : "Practice round"
