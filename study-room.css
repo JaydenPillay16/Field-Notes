@@ -634,7 +634,8 @@ main.fieldnotes-page {
 .claude-pixel {
   --shell: #d97757;
   display: inline-block;
-  width: 72px;
+  width: 84px;
+  overflow: visible;
   height: auto;
   vertical-align: middle;
   filter: drop-shadow(0 2px 0 #723a231c);
@@ -643,19 +644,60 @@ main.fieldnotes-page {
   --shell: #f39470;
   filter: drop-shadow(0 0 1px #ffddaacc);
 }
-h2 .claude-pixel { width: 48px; margin-left: .12em; vertical-align: -.16em; }
-.practice-mode .claude-pixel { width: 60px; margin-left: -8px; }
+h2 .claude-pixel { width: 60px; margin-left: .08em; vertical-align: -.26em; }
+.practice-mode .claude-pixel { width: 72px; margin-left: -10px; }
 @media (max-width: 480px) {
   .desk-section-header { column-gap: .4rem; }
-  #study-tools-title .claude-pixel { width: 36px; }
+  #study-tools-title .claude-pixel { width: 44px; }
+  .sectionhead .claude-pixel { width: 54px; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .claude-pixel:is([data-style="reader"], [data-style="graduate"]) {
-    animation: open-book .35s cubic-bezier(.2,.8,.3,1);
+  [data-style="classic"] .pixel-arm {
+    transform-origin: 17px 10px;
+    animation: pixel-wave 8s ease-in-out infinite;
   }
-  @keyframes open-book {
-    from { transform: translateY(4px) rotate(-5deg); }
-    65% { transform: translateY(-2px) rotate(2deg); }
-    to { transform: none; }
+  @keyframes pixel-wave {
+    0%, 15%, 100% { transform: none; }
+    4%, 10% { transform: rotate(-66deg) scaleX(1.35); }
+    7% { transform: rotate(-25deg) scaleX(1.2); }
+  }
+  [data-style="scholar"] .pixel-glasses { animation: pixel-adjust 7s ease-in-out infinite; }
+  @keyframes pixel-adjust {
+    0%, 14%, 100% { transform: none; }
+    6% { transform: translateY(.55px); }
+    10% { transform: translateY(-.55px); }
+  }
+  .pixel-page { transform-origin: 12px 15px; animation: pixel-turn 6s ease-in-out infinite; }
+  @keyframes pixel-turn {
+    0%, 18%, 100% { opacity: 0; }
+    3%, 15% { opacity: 1; }
+    0%, 3% { transform: none; }
+    9% { transform: scaleX(.08) skewY(-18deg); }
+    15%, 100% { transform: scaleX(-1); }
+  }
+  .pixel-cursor { animation: pixel-type 5s ease-in-out infinite; }
+  @keyframes pixel-type {
+    0%, 12%, 100% { transform: none; }
+    18%, 25% { transform: translateX(1.5px); }
+    31%, 48% { transform: translateX(3px); }
+    52% { opacity: 0; transform: translateX(3px); }
+    55% { opacity: 0; transform: none; }
+    60% { opacity: 1; }
+  }
+  .claude-pixel[data-style="runner"] { animation: pixel-jog 6s ease-in-out infinite; }
+  .pixel-ribbon { transform-origin: 5px 5px; animation: pixel-flutter 6s ease-in-out infinite; }
+  @keyframes pixel-jog {
+    0%, 8%, 16%, 100% { transform: none; }
+    4%, 12% { transform: translateY(-3px) rotate(3deg); }
+  }
+  @keyframes pixel-flutter {
+    0%, 8%, 16%, 100% { transform: none; }
+    4%, 12% { transform: rotate(24deg); }
+  }
+  .pixel-cap { transform-origin: 12px 5px; animation: pixel-toss .95s ease-in-out both; }
+  @keyframes pixel-toss {
+    0%, 65%, 100% { transform: none; }
+    32% { transform: translateY(-3px) rotate(-10deg); }
+    80% { transform: translateY(-.6px) rotate(3deg); }
   }
 }
