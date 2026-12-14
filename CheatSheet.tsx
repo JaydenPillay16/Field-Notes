@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { lessonGlyphs, StudyGlyph } from "./StudyIcon";
 import {
   commonMistakes,
@@ -62,6 +62,74 @@ function Recall({ scenario, index }: { scenario: (typeof recallScenarios)[number
   );
 }
 
+function SectionIndex() {
+  const [active, setActive] = useState("review");
+  const index = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const headings = Array.from(document.querySelectorAll<HTMLElement>(".ccdv-content h2[id]"));
+    let frame = 0;
+    const track = () => {
+      frame = 0;
+      const threshold = Math.max(144, innerHeight * .22);
+      let current = headings[0];
+      for (const heading of headings) {
+        if (heading.getBoundingClientRect().top > threshold) break;
+        current = heading;
+      }
+      if (scrollY + innerHeight >= document.documentElement.scrollHeight - 2) current = headings.at(-1)!;
+      setActive(current.id.slice(5));
+    };
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(track); };
+    const observer = new ResizeObserver(schedule);
+    observer.observe(document.querySelector(".ccdv-content")!);
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
+  useEffect(() => {
+    const nav = index.current;
+    const button = nav?.querySelector<HTMLElement>('[aria-current="location"]');
+    if (!nav || !button || !nav.clientHeight || nav.contains(document.activeElement)) return;
+    const y = button.offsetTop;
+    if (y < nav.scrollTop) nav.scrollTop = y;
+    if (y + button.offsetHeight > nav.scrollTop + nav.clientHeight)
+      nav.scrollTop = y + button.offsetHeight - nav.clientHeight;
+  }, [active]);
+  const current = (id: string) => active === id ? "location" as const : undefined;
+  return <>
+    <nav ref={index} className="ccdv-index" aria-label="Cheat sheet sections">
+      <strong>On this sheet</strong>
+      {topSections.map(([id, label]) => <button key={id} aria-current={current(id)} type="button" onClick={() => jumpTo(id)}>{label}</button>)}
+      <strong>Exam domains</strong>
+      {domainNotes.map((domain, index) => (
+        <button key={domain.id} aria-current={current(domain.id)} type="button" onClick={() => jumpTo(domain.id)}>{domain.shortName}<span>{weights[index]}%</span></button>
+      ))}
+      <div className="ccdv-index-end">
+        {finalSections.map(([id, label]) => <button key={id} aria-current={current(id)} type="button" onClick={() => jumpTo(id)}>{label}</button>)}
+      </div>
+    </nav>
+    <label className="ccdv-mobile-index">
+      <span className="sr-only">Jump to a cheat sheet section</span>
+      <select value={active} onChange={event => {
+        const id = event.currentTarget.value;
+        jumpTo(id === "restart" ? active : id);
+      }}>
+        <option value="restart">Back to section start</option>
+        {topSections.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+        <optgroup label="Exam domains">
+          {domainNotes.map((domain, index) => <option key={domain.id} value={domain.id}>{domain.shortName} · {weights[index]}%</option>)}
+        </optgroup>
+        {finalSections.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+      </select>
+    </label>
+  </>;
+}
+
 export default function CheatSheet({ read }: { read: (id: number) => void }) {
   return (
     <div className="ccdv-sheet">
@@ -79,32 +147,7 @@ export default function CheatSheet({ read }: { read: (id: number) => void }) {
       </div>
 
       <div className="ccdv-layout">
-        <nav className="ccdv-index" aria-label="Cheat sheet sections">
-          <strong>On this sheet</strong>
-          {topSections.map(([id, label]) => <button key={id} type="button" onClick={() => jumpTo(id)}>{label}</button>)}
-          <strong>Exam domains</strong>
-          {domainNotes.map((domain, index) => (
-            <button key={domain.id} type="button" onClick={() => jumpTo(domain.id)}>{domain.shortName}<span>{weights[index]}%</span></button>
-          ))}
-          <div className="ccdv-index-end">
-            {finalSections.map(([id, label]) => <button key={id} type="button" onClick={() => jumpTo(id)}>{label}</button>)}
-          </div>
-        </nav>
-        <label className="ccdv-mobile-index">
-          <span className="sr-only">Jump to a cheat sheet section</span>
-          <select defaultValue="" onChange={(event) => {
-            jumpTo(event.currentTarget.value);
-            event.currentTarget.value = "";
-          }}>
-            <option value="" disabled>Jump to a section</option>
-            {topSections.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
-            <optgroup label="Exam domains">
-              {domainNotes.map((domain, index) => <option key={domain.id} value={domain.id}>{domain.shortName} · {weights[index]}%</option>)}
-            </optgroup>
-            {finalSections.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
-          </select>
-        </label>
-
+        <SectionIndex />
         <div className="ccdv-content">
           <section aria-labelledby="ccdv-review">
             <h2 id="ccdv-review" tabIndex={-1}>Five-minute review</h2>

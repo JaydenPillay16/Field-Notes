@@ -241,6 +241,10 @@ main.fieldnotes-page {
 .fieldnotes-page .practice-mode p { color: var(--ink); margin: 0; }
 .fieldnotes-page .practice-mode p { max-width: 43ch; }
 .fieldnotes-page .practice-mode .primary { margin-top: .25rem; }
+@media (min-width: 761px) {
+  .fieldnotes-page .practice-mode { grid-template-rows: 54px auto 1fr auto; }
+  .practice-mode > :first-child { align-self: center; }
+}
 .fieldnotes-page .benchmark { color: var(--study-muted); }
 .practice-history-empty {
   display: flex;

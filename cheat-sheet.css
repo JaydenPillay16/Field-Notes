@@ -217,7 +217,15 @@
   .ccdv-content h2 { scroll-margin-top: 3.8rem; }
   .ccdv-index { display: none; }
   .ccdv-layout { grid-template-columns: minmax(0, 1fr); }
-  .ccdv-mobile-index { display: block; position: sticky; top: calc(var(--header-height) + .35rem); z-index: 2; }
+  .ccdv-mobile-index {
+    display: block;
+    position: sticky;
+    top: var(--header-height);
+    z-index: 2;
+    padding-block: .35rem;
+    background: var(--paper);
+    box-shadow: 0 4px 0 var(--paper);
+  }
   .ccdv-mobile-index select { width: 100%; min-height: 44px; padding: .55rem .75rem; border: 1px solid #aabaaa; border-radius: .55rem; color: var(--dark); background: var(--study-paper); font: inherit; font-weight: 700; }
 }
 

@@ -85,7 +85,7 @@
   [data-theme="dark"] .fieldnotes-nav a:hover:not([aria-current="page"]),
   [data-theme="dark"] .fieldnotes-backup:hover { background: var(--sage); }
   @media (max-width: 760px) {
-    [data-theme="dark"] .fieldnotes-nav-wrap { background: #14251ff5; border-color: var(--line); }
+    [data-theme="dark"] .fieldnotes-nav-wrap { background: var(--white); border-color: var(--line); }
   }
   [data-theme="dark"] .herbarium-hero img { filter: brightness(.72) saturate(.85); }
   [data-theme="dark"] .account-entry { background-color: #54665f; background-blend-mode: multiply; }
@@ -200,7 +200,7 @@
   }
 }
 @media (max-width: 760px) {
-  .fieldnotes-nav-wrap.is-open { max-height: calc(100dvh - var(--header-height)); overflow-y: auto; }
+  .fieldnotes-nav-wrap.is-open { max-height: calc(100dvh - var(--header-height) - 1.5rem); overflow-y: auto; }
   .desk-loop-art .terrain { max-height: none; }
 }
 
@@ -351,4 +351,91 @@
 }
 @media screen {
   [data-theme="dark"] .cheat-loading { --loading-mid: #344b40; }
+}
+
+@media screen {
+  .fieldnotes-app { font-optical-sizing: auto; }
+  .fieldnotes-app :is(.lesson-reading, .ccdv-content, .resource-library, .quiz) {
+    line-height: 1.58;
+    text-wrap: pretty;
+  }
+  .fieldnotes-app :is(.ccdv-card, .ccdv-objective, .lesson-reading, .round-answer-copy) h3 {
+    font-size: clamp(1.24rem, 1.08rem + .56vw, 1.6rem);
+    font-weight: 540;
+    letter-spacing: -.012em;
+    line-height: 1.22;
+  }
+  .fieldnotes-app :is(.ccdv-index, .ccdv-mobile-index) [aria-current="location"] {
+    background: var(--study-sage);
+    color: var(--dark);
+    font-weight: 700;
+    box-shadow: inset 3px 0 var(--forest);
+  }
+  .fieldnotes-app .ccdv-mobile-index select {
+    border-color: var(--study-rule);
+    border-radius: .8rem;
+    box-shadow: 0 3px 12px #14271c14;
+  }
+  .fieldnotes-app :is(.practice-mode, .chapter, .account-card, .desk-tool, .ccdv-intro, .quiz) {
+    border-radius: 1.1rem;
+    box-shadow: 0 2px 5px #132b2205, 0 9px 24px #132b2206;
+  }
+  .fieldnotes-app .chapter .sectionhead { border-radius: 1.1rem 1.1rem 0 0; }
+  .fieldnotes-app :is(.primary, .desk-primary, .flash-rating button, .flash .cream, .fieldnotes-backup) {
+    border-radius: .85rem;
+    min-height: 46px;
+    font-weight: 660;
+    letter-spacing: -.01em;
+  }
+  .fieldnotes-app :is(.account-form input, .syllabus-search input, select) {
+    min-height: 46px;
+    border-radius: .75rem;
+    font-size: max(1rem, 16px);
+  }
+  .fieldnotes-app :is(.account-form input, .syllabus-search input, select):focus-visible {
+    outline: 2px solid var(--forest);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--forest) 14%, transparent);
+  }
+  .fieldnotes-app :is(.chapter-lesson, .desk-tool, .fieldnotes-nav a, .resource-list a, .desk-primary) {
+    touch-action: manipulation;
+    transition: background-color .14s, box-shadow .2s, scale .24s var(--ease-out);
+  }
+  .fieldnotes-app :is(.chapter-lesson, .desk-tool, .fieldnotes-nav a, .resource-list a, .desk-primary):active {
+    opacity: .8;
+  }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .fieldnotes-app :is(.chapter-lesson, .desk-tool, .fieldnotes-nav a, .resource-list a, .desk-primary):active {
+    scale: .985;
+    transition-duration: 65ms;
+  }
+  .fieldnotes-app button:active:not(:disabled) { transition-duration: 70ms; }
+}
+@media (max-width: 760px) and (prefers-reduced-motion: no-preference) {
+  .fieldnotes-nav-wrap.is-open { animation: show-navigation .22s var(--ease-out) both; }
+  @keyframes show-navigation {
+    from { opacity: 0; transform: translateY(-5px) scale(.96); }
+    to { opacity: 1; transform: none; }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fieldnotes-app .fieldnotes-tab-indicator { transition: none; }
+  .fieldnotes-app button:active:not(:disabled):not(:focus-visible) { transform: none; opacity: .78; }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .fieldnotes-app .fieldnotes-header {
+    background: var(--paper);
+    border-color: var(--line);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .fieldnotes-app .herbarium-resume { background: #142f26; }
+  .fieldnotes-app .fieldnotes-tab-indicator { background: var(--sage); }
+}
+@media (prefers-contrast: more) {
+  .fieldnotes-app :is(.fieldnotes-header, .fieldnotes-nav-wrap, .chapter, .ccdv-card, .option, input, select) {
+    border-color: var(--ink);
+  }
+  .fieldnotes-app .fieldnotes-nav a[aria-current="page"] { text-decoration: underline; }
 }

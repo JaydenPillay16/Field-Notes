@@ -50,6 +50,23 @@ export default function App({ heroImages, requestedMenu = false }: { heroImages?
     [notice, msg] = useState(""),
     [lessonSearch, searchLessons] = useState("");
   const heading = useRef<HTMLHeadingElement>(null);
+  const header = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (!mobile) return;
+    const dismiss = (event: Event) => {
+      if (event.target instanceof Node && !header.current?.contains(event.target)) menu(false);
+    };
+    const desktop = matchMedia("(min-width: 761px)");
+    const close = () => menu(false);
+    document.addEventListener("pointerdown", dismiss);
+    document.addEventListener("focusin", dismiss);
+    desktop.addEventListener("change", close);
+    return () => {
+      document.removeEventListener("pointerdown", dismiss);
+      document.removeEventListener("focusin", dismiss);
+      desktop.removeEventListener("change", close);
+    };
+  }, [mobile]);
   const main = useRef<HTMLElement>(null);
   const previousLocation = useRef("");
   const focusOnChange = useRef<StudyLocation | null>(null);
@@ -276,6 +293,7 @@ export default function App({ heroImages, requestedMenu = false }: { heroImages?
         main.current?.scrollIntoView({ block: "start" });
       })}>Skip to content</a>
       <header
+        ref={header}
         className="fieldnotes-header"
         onKeyDown={(event) => {
           if (event.key === "Escape" && mobile) {
