@@ -9,6 +9,12 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="theme-color" content="#173c31" />
     <script>
+      try {
+        if (location.protocol === "https:" && (!location.hash || location.hash === "#/") &&
+            !localStorage.getItem("fieldnotes.ccdv.v1")) {
+          history.replaceState(history.state, "", "#/sign-in");
+        }
+      } catch {}
       if (location.hash.length > 2 && location.hash.startsWith("#/")) {
         document.documentElement.classList.add("study-link-opening");
       }

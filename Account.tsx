@@ -20,11 +20,14 @@ type Props = {
   navigate: (location: StudyLocation) => void;
   restore: (state: State) => void;
   automatic: AutomaticBackup;
+  onSession: (account: CloudAccount | null) => void;
+  onSignOut: () => void;
+  entry: boolean;
 };
 
 const savedAtFormat = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" });
 
-export default function Account({ state, mode, navigate, restore, automatic }: Props) {
+export default function Account({ state, mode, navigate, restore, automatic, onSession, onSignOut, entry }: Props) {
   const [username, setUsername] = useState("");
   const [signedIn, setSignedIn] = useState<CloudAccount | null>(null);
   const [password, setPassword] = useState("");
@@ -56,7 +59,14 @@ export default function Account({ state, mode, navigate, restore, automatic }: P
       throw new Error("Cloud backup is unavailable right now.");
     }
     setAvailable(true);
-    setSignedIn(result.username && result.id ? { id: result.id, username: result.username } : null);
+    const current = result.username && result.id ? { id: result.id, username: result.username } : null;
+    setSignedIn(current);
+    onSession(current);
+    if (current && entry && !afterLogin) {
+      navigate({ page: "Study desk" });
+      return;
+    }
+    if (!current && afterLogin) throw new Error("Sign-in failed. Please allow cookies and try again.");
     if (result.username && result.id) {
       automatic.observeAccount(result.id);
       const saved = await getBackup(result.id);
@@ -75,7 +85,9 @@ export default function Account({ state, mode, navigate, restore, automatic }: P
           setStatus("Progress restored. Automatic backup is on.");
         } else {
           setStatus("Signed in. Compare your copies before turning on automatic backup.");
+          return;
         }
+        if (mounted.current) navigate({ page: "Study desk" });
       }
     }
   }
@@ -137,7 +149,7 @@ export default function Account({ state, mode, navigate, restore, automatic }: P
   }
 
   return (
-    <section className="account-card" aria-label="Cloud backup" tabIndex={-1} ref={cloudPanel}>
+    <section className="account-card" aria-label={signedIn ? "Saved progress" : "Account access"} tabIndex={-1} ref={cloudPanel}>
       {loading && <p role="status">Checking your account…</p>}
       {!loading && !available && !localOnly && (
         <button type="button" disabled={busy} onClick={() => void action(async () => {
@@ -162,7 +174,7 @@ export default function Account({ state, mode, navigate, restore, automatic }: P
               );
             })}
           </div>
-          <p>Use a username and a password of at least 12 characters. Keep them in a password manager. Email recovery is unavailable.</p>
+          <p>{mode === "sign-up" ? "Choose a username and a password with at least 12 characters. Save it somewhere safe. There’s no email recovery." : "Pick up where you left off on any device."}</p>
           <form className="account-form" onSubmit={submit}>
             <label>Username
               <input ref={usernameInput} autoComplete="username" required minLength={3} maxLength={32} pattern="[a-zA-Z0-9_]{3,32}" title="3–32 letters, numbers or underscores" value={username} onChange={event => setUsername(event.target.value)} />
@@ -170,7 +182,7 @@ export default function Account({ state, mode, navigate, restore, automatic }: P
             <label>Password
               <input type="password" required minLength={12} maxLength={128} autoComplete={mode === "sign-up" ? "new-password" : "current-password"} value={password} onChange={event => setPassword(event.target.value)} />
             </label>
-            <p>Your first sign-in saves this browser’s progress to your account. Use a private browser profile on shared computers.</p>
+            <p>Use a private browser profile on shared computers.</p>
             <button className="primary" disabled={busy}>{busy ? "Please wait…" : mode === "sign-up" ? "Create account" : "Sign in"}</button>
           </form>
         </>
@@ -179,17 +191,7 @@ export default function Account({ state, mode, navigate, restore, automatic }: P
         <>
           <div className="account-identity">
             <p>Signed in as <strong>{signedIn.username}</strong></p>
-            <button type="button" disabled={optionsBusy} onClick={() => void action(async () => {
-              const clear = window.confirm("Clear study progress from this browser when signing out? Unsaved changes will be lost. Choose Cancel to sign out and keep the local copy.");
-              await callApi("/api/auth/sign-out", "POST");
-              automatic.disable(signedIn.id);
-              if (clear) restore(fresh());
-              setUsername("");
-              setSignedIn(null);
-              setBackup(undefined);
-              setConfirm(null);
-              setStatus(clear ? "Signed out. Browser progress cleared." : "Signed out. Progress remains on this device.");
-            })}>Sign out</button>
+            <button type="button" disabled={optionsBusy} onClick={onSignOut}>Sign out</button>
           </div>
           <section className="account-automatic" aria-labelledby="automatic-title">
             <div>

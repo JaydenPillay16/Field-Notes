@@ -4,6 +4,7 @@ import StudyDesk from "./StudyDesk";
 import NavTabs from "./NavTabs";
 import StudyIcon, { StudyGlyph } from "./StudyIcon";
 import Account from "./Account";
+import { callApi, type CloudAccount } from "./cloud-backup";
 import FileBackup from "./FileBackup";
 import ResourceLibrary from "./ResourceLibrary";
 import RoundReview from "./RoundReview";
@@ -49,6 +50,22 @@ export default function App({ heroImages, requestedMenu = false }: { heroImages?
   const previousLocation = useRef("");
   const focusOnChange = useRef<StudyLocation | null>(null);
   const page = route.page;
+  const [user, setUser] = useState<CloudAccount | null>(null);
+  const [sessionVersion, resetSession] = useState(0);
+  const [leaving, setLeaving] = useState(false);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [logoutError, setLogoutError] = useState("");
+  const entry = route.page === "Account" && !!route.mode && !user;
+  useEffect(() => {
+    if (!storageReady || page === "Account" || location.protocol !== "https:") return;
+    let active = true;
+    const refresh = () => void callApi<CloudAccount>("/api/account/session").then(result => {
+      if (active) setUser(result.id && result.username ? result : null);
+    }).catch(() => {});
+    refresh();
+    window.addEventListener("focus", refresh);
+    return () => { active = false; window.removeEventListener("focus", refresh); };
+  }, [storageReady, page === "Account"]);
   const automatic = useAutomaticBackup(s, storageReady, page !== "Account");
   const openedLesson = route.page === "Syllabus" && route.lesson !== undefined ? lessons[route.lesson] : null;
   const filter = route.page === "Syllabus" ? route.domain ?? -1 : -1;
@@ -217,11 +234,31 @@ export default function App({ heroImages, requestedMenu = false }: { heroImages?
     setNow(time);
     set(expireMocks(state, time));
   }
+  function askSignOut() {
+    menu(false);
+    setLogoutError("");
+    dialog.current?.showModal();
+  }
+  async function signOut(clear: boolean) {
+    if (!user || leaving || automatic.writing) return;
+    setLeaving(true);
+    try {
+      await callApi("/api/auth/sign-out", "POST");
+      automatic.disable(user.id);
+      if (clear) restoreState(fresh());
+      setUser(null);
+      resetSession(version => version + 1);
+      dialog.current?.close();
+      navigate({ page: "Account", mode: "sign-in" });
+    } catch {
+      setLogoutError("Couldn’t sign out. Check your connection and retry.");
+    } finally { setLeaving(false); }
+  }
   const cloudPanel = route.page === "Account" && (
-    <Account key={route.mode ?? "account"} state={s} mode={route.mode ?? "sign-in"} navigate={navigate} restore={restoreState} automatic={automatic} />
+    <Account key={(route.mode ?? "account") + sessionVersion} entry={!!route.mode} onSession={setUser} onSignOut={askSignOut} state={s} mode={route.mode ?? "sign-in"} navigate={navigate} restore={restoreState} automatic={automatic} />
   );
   return (
-    <div className="fieldnotes-app">
+    <div className={entry ? "fieldnotes-app account-entry" : "fieldnotes-app"}>
       <a className="skip-link" href="#main-content" tabIndex={0} onClick={(event) => followStudyLink(event, () => {
         main.current?.focus({ preventScroll: true });
         main.current?.scrollIntoView({ block: "start" });
@@ -261,18 +298,29 @@ export default function App({ heroImages, requestedMenu = false }: { heroImages?
                 goto(entry);
               }}
             />
-            <a
-              className="fieldnotes-backup"
-              href={destination({ page: "Account" })}
-              aria-current={page === "Account" ? "page" : undefined}
-              onClick={(event) => followStudyLink(event, () => goto("Account"))}
-            >
-              <StudyGlyph kind="backup" />
-              <span>Backup</span>
-            </a>
+            {user ? (
+              <button className="fieldnotes-backup" aria-label="Sign out" onClick={askSignOut}>
+                <AccessIcon out /><span>Sign out</span>
+              </button>
+            ) : (
+              <a className="fieldnotes-backup" aria-label="Sign in" href="#/sign-in"
+                onClick={event => followStudyLink(event, () => navigate({ page: "Account", mode: "sign-in" }))}>
+                <AccessIcon /><span>Sign in</span>
+              </a>
+            )}
           </div>
         </div>
       </header>
+      <dialog className="account-card logout-dialog" ref={dialog} aria-labelledby="logout-title" onCancel={e => { if (leaving) e.preventDefault(); }}>
+        <h2 id="logout-title">Sign out of Fieldnotes?</h2>
+        <p>On a shared computer, clear this browser’s progress. Any changes that haven’t synced will be lost.</p>
+        {logoutError && <p role="alert">{logoutError}</p>}
+        <div className="account-actions">
+          <button className="primary" disabled={leaving || automatic.writing} onClick={() => void signOut(true)}>Sign out and clear</button>
+          <button disabled={leaving || automatic.writing} onClick={() => void signOut(false)}>Sign out and keep progress</button>
+          <button disabled={leaving} onClick={() => dialog.current?.close()}>Cancel</button>
+        </div>
+      </dialog>
       <main key={page} id="main-content" ref={main} tabIndex={-1} className={`page-entry ${page === "Study desk" ? "fieldnotes-desk" : "fieldnotes-page"}`}>
         {notice && (
           <p role="status" className="notice">
@@ -311,7 +359,7 @@ export default function App({ heroImages, requestedMenu = false }: { heroImages?
                 : page === "Practice" && runId !== null
                   ? s.runs[runId].done ? "Practice results" : s.runs[runId].mock ? "Timed mock" : "Practice round"
                   : route.page === "Account"
-                    ? route.mode === "sign-up" ? "Create an account" : route.mode === "sign-in" ? "Sign in" : "Backup"
+                    ? user ? "Your progress" : route.mode === "sign-up" ? "Create an account" : route.mode ? "Sign in" : "Account"
                     : page}
             </h1>
             {openedLesson && <p>{domains[openedLesson.d]}</p>}
@@ -319,13 +367,14 @@ export default function App({ heroImages, requestedMenu = false }: { heroImages?
         )}
         {route.page === "Account" && (
           <div className="account-layout">
-            {route.mode && cloudPanel}
+            {cloudPanel}
+            {entry && <a className="guest-link" href="#/" onClick={event => followStudyLink(event, () => goto("Study desk"))}>Continue as guest</a>}
+            {!entry &&
             <FileBackup state={s} restore={(next) => {
               restoreState(next);
               goto("Study desk");
               msg("Progress restored.");
-            }} />
-            {!route.mode && cloudPanel}
+            }} />}
           </div>
         )}
         {page === "Syllabus" &&
@@ -421,6 +470,7 @@ export default function App({ heroImages, requestedMenu = false }: { heroImages?
           ))}
         <footer className="fieldnotes-footer">
           <span><StudyGlyph kind="book" size={16} /> Fieldnotes</span>
+          <a href="#/account" onClick={event => followStudyLink(event, () => goto("Account"))}>Manage progress</a>
           <span>Independent study guide for Claude Certified Developer – Foundations</span>
         </footer>
       </main>
@@ -773,4 +823,10 @@ function Quiz({
       )}
     </section>
   );
+}
+
+function AccessIcon({out = false}: {out?: boolean}) {
+  return <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    {out ? <path d="M10 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h5M10 12h11m-4-4 4 4-4 4"/> : <><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a7 6 0 0 1 7-6h2a7 6 0 0 1 7 6v2Z"/></>}
+  </svg>;
 }

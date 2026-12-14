@@ -501,3 +501,39 @@ main.fieldnotes-page {
   .chapter-status { grid-column: 2; }
   .fieldnotes-page .practicegrid { grid-template-columns: 1fr; }
 }
+.account-entry {
+  min-height: 100svh;
+  background: linear-gradient(90deg, #142e2470, #142e2414), url("./assets/herbarium-desk.webp") center / cover;
+}
+.account-entry .fieldnotes-nav-wrap, .account-entry .fieldnotes-menu,
+.account-entry .fieldnotes-footer { display: none; }
+.account-entry .fieldnotes-header-inner { justify-content: center; }
+.account-entry main.fieldnotes-page {
+  width: min(92%, 29rem);
+  padding: calc(var(--header-height) + clamp(1.2rem, 5vh, 4rem)) 0 2rem;
+}
+.account-entry .pagehead {
+  background: var(--study-paper);
+  border: none;
+  border-radius: 1.4rem 1.4rem 0 0;
+  margin: 0;
+  padding: 1.8rem 1rem .6rem;
+  text-align: center;
+}
+.account-entry .pagehead h1 { font-size: clamp(2rem, 6vw, 2.7rem); margin: auto; }
+.account-entry .account-layout {
+  display: block;
+  padding: .65rem clamp(1.2rem, 5vw, 2rem) 1.6rem;
+  background: var(--study-paper);
+  border-radius: 0 0 1.4rem 1.4rem;
+  box-shadow: 0 25px 55px #10271e38;
+}
+.account-entry .account-card { border: 0; padding: 0; }
+.account-entry .account-modes { display: grid; grid-template-columns: 1fr 1fr; text-align: center; }
+.account-entry .account-modes a { justify-content: center; padding-inline: .3rem; }
+.account-entry .account-form .primary { width: 100%; justify-content: center; }
+.account-entry .account-form p { margin: 0; font-size: .9rem; }
+.guest-link { display: block; text-align: center; margin-top: 1rem; color: var(--dark); }
+.logout-dialog { width: min(92vw, 28rem); color: var(--dark); margin: auto; }
+.logout-dialog::backdrop { background: #122b23a6; backdrop-filter: blur(5px); }
+.fieldnotes-nav-wrap .fieldnotes-backup { white-space: nowrap; }
