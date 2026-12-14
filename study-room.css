@@ -631,3 +631,31 @@ main.fieldnotes-page {
 .logout-dialog::backdrop { background: #122b23a6; backdrop-filter: blur(5px); }
 .fieldnotes-nav-wrap .fieldnotes-backup { white-space: nowrap; }
 
+.claude-pixel {
+  --shell: #d97757;
+  display: inline-block;
+  width: 72px;
+  height: auto;
+  vertical-align: middle;
+  filter: drop-shadow(0 2px 0 #723a231c);
+}
+[data-theme="dark"] .claude-pixel {
+  --shell: #f39470;
+  filter: drop-shadow(0 0 1px #ffddaacc);
+}
+h2 .claude-pixel { width: 48px; margin-left: .12em; vertical-align: -.16em; }
+.practice-mode .claude-pixel { width: 60px; margin-left: -8px; }
+@media (max-width: 480px) {
+  .desk-section-header { column-gap: .4rem; }
+  #study-tools-title .claude-pixel { width: 36px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .claude-pixel:is([data-style="reader"], [data-style="graduate"]) {
+    animation: open-book .35s cubic-bezier(.2,.8,.3,1);
+  }
+  @keyframes open-book {
+    from { transform: translateY(4px) rotate(-5deg); }
+    65% { transform: translateY(-2px) rotate(2deg); }
+    to { transform: none; }
+  }
+}

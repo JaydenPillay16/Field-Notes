@@ -1,4 +1,5 @@
 import { Landscape } from "./Landscape";
+import ClaudePixel from "./ClaudePixel";
 import Syllabus from "./Syllabus";
 import BrandMark from "./BrandMark";
 import examBadge from "./assets/claude-certified-developer-foundations.png";
@@ -436,7 +437,7 @@ export default function App({ heroImages, requestedMenu = false }: { heroImages?
                     }
                     key={+m}
                   >
-                    <StudyIcon kind={m ? "timer" : "practice"} tone={m ? "wheat" : "fern"} />
+                    {m ? <StudyIcon kind="timer" tone="wheat" /> : <ClaudePixel style="runner" />}
                     <h2>{m ? "Timed mock" : "Ten-question challenge"}</h2>
                     <p>
                       {m
@@ -682,7 +683,7 @@ function Cards({
         {confirmation && <span key={queue.join(",")}>{confirmation}</span>}
       </div>
       <section className="flash" aria-labelledby="flash-prompt">
-        <StudyIcon kind="cards" tone="clay" />
+        <ClaudePixel style={show ? "reader" : "scholar"} />
         <h2 id="flash-prompt" tabIndex={-1} ref={prompt}>{c.front}</h2>
         {show ? (
           <p className="reveal" tabIndex={-1} ref={answer}>{c.back}</p>
@@ -706,7 +707,7 @@ function Cards({
     </div>
   ) : (
     <section className="panel flash-complete">
-      <StudyIcon kind="complete" />
+      <ClaudePixel style="graduate" />
       <h2 tabIndex={-1} ref={prompt}>Review complete</h2>
       <p role="status">Your next review dates are saved.</p>
       {backButton}

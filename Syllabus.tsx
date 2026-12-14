@@ -1,4 +1,5 @@
 import { useRef } from "react";
+import ClaudePixel from "./ClaudePixel";
 import Primer from "./Primer";
 import { LessonIcon, StudyGlyph } from "./StudyIcon";
 import { domains, lessons, weights } from "./lessons";
@@ -86,7 +87,7 @@ export default function Syllabus({ state, domain, search, onDomain, onSearch, on
         {visible.map((chapter) => (
           <section className="chapter" key={chapter.index} aria-labelledby={`domain-${chapter.index}`}>
             <div className="sectionhead">
-              <h2 id={`domain-${chapter.index}`}>{chapter.name}</h2>
+              <h2 id={`domain-${chapter.index}`}>{chapter.name}{chapter.name === "Claude Code" && <ClaudePixel style="coder" />}</h2>
               <span>{weights[chapter.index]}% of exam</span>
             </div>
             <ul className="chapter-lessons">
