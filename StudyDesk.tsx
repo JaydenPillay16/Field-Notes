@@ -1,3 +1,4 @@
+import { Landscape } from "./Landscape";
 import StudyIcon, { LessonIcon, StudyGlyph } from "./StudyIcon";
 import { useRef, type Ref } from "react";
 import AgentLoop from "./AgentLoop";
@@ -106,6 +107,7 @@ export default function StudyDesk({
                 href={destination({ page: title })}
                 onClick={(event) => followStudyLink(event, () => openTool(title))}
               >
+                <Landscape section={title} />
                 <StudyIcon kind={icon} tone={tone} />
                 <span className="desk-tool-name">{title}</span>
                 <span>{detail}</span>

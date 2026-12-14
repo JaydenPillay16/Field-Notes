@@ -1,0 +1,60 @@
+.landscape {
+  --ridge:#aaa985; --hill:#698876; --wood:#214f43; --lake:#98bcb1; --birds:#385249;
+  display:block; position:absolute; right:0; bottom:0; width:55%; height:auto;
+  pointer-events:none; mask-image:linear-gradient(90deg,transparent,#000 41%);
+}
+.landscape .stars {opacity:0}
+[data-theme=dark] .landscape {
+  --ridge:#52626a; --hill:#324f52; --wood:#102c2a; --lake:#426266; --birds:#dfe7cc;
+}
+[data-theme=dark] .sky {fill:#233e47}
+[data-theme=dark] .stars {opacity:1}
+@media screen {
+  .fieldnotes-page .pagehead:has(.landscape) {
+    position:relative; isolation:isolate; display:flex; align-items:center;
+    margin-top:1rem; min-height:clamp(100px,12vw,150px); padding:1rem 3%;
+    background:var(--study-sage); border:1px solid var(--study-rule); border-radius:20px; overflow:hidden;
+  }
+  .pagehead .landscape {z-index:-1; height:100%; width:min(62%,600px); mask-image:linear-gradient(90deg,transparent,#000 38%)}
+  .pagehead:has(.landscape) h1 {margin:0; font-size:clamp(2rem,5.6vw,4.65rem)}
+  .desk-tool {position:relative; isolation:isolate; overflow:hidden}
+  .desk-tool .landscape {z-index:-1; width:45%; mask-image:linear-gradient(90deg,transparent,#000 55%),linear-gradient(transparent,#000 45%);mask-composite:intersect}
+  .desk-tool.recall .landscape {width:68%}
+  .desk-tool > span:last-child {max-width:68%}
+  .flash-session .flash {
+    position:relative;
+    outline:1px solid color-mix(in srgb,var(--study-rule) 65%,transparent);outline-offset:-9px;
+    background-image:radial-gradient(ellipse at top left,#d5914720,transparent 48%), radial-gradient(ellipse at bottom right,#658f7120,transparent 48%);
+  }
+  .flash-session .flash::before,.flash-session .flash::after {
+    content:"";position:absolute;width:20px;height:20px;background:#bb873d;
+    clip-path:polygon(50% 0,60% 39%,100% 50%,60% 61%,50% 100%,40% 61%,0 50%,40% 39%);
+  }
+  .flash-session .flash::before {top:18px;left:18px}
+  .flash-session .flash::after {bottom:18px;right:18px}
+  .fieldnotes-page .practice-mode,.fieldnotes-page .ccdv-intro {
+    background-image:radial-gradient(circle at 100% 0,transparent 54px,#ad894530 55px,transparent 56px,transparent 66px,#ad894530 67px,transparent 68px,transparent 78px,#ad894530 79px,transparent 80px)
+  }
+  .herbarium-title em {position:relative;white-space:nowrap}
+  .herbarium-title em::after {
+    content:"";position:absolute;left:1%;right:-4%;bottom:-.04em;height:.09em;
+    border-top:.028em solid currentColor;border-radius:50%;transform:rotate(-3deg)
+  }
+}
+@media screen and (max-width:900px){
+  .pagehead .landscape {width:52%;height:auto;mask-image:linear-gradient(90deg,transparent,#000 46%),linear-gradient(transparent,#000 32%);mask-composite:intersect}
+  .desk-tool .landscape,.desk-tool.recall .landscape {width:32%}
+  .desk-tool > span:last-child {max-width:88%}
+}
+@media screen and (max-width:560px){
+  .fieldnotes-page .pagehead:has(.landscape){min-height:84px;padding:12px 4% 24px;margin-top:0}
+  .pagehead .landscape {width:54%}
+  .fieldnotes-page .pagehead:has(.landscape) h1 {font-size:clamp(1.7rem,7vw,2.2rem)}
+}
+@media (prefers-reduced-motion:no-preference){
+  .landscape .airship {animation:drift-up 6s ease-in-out 2 alternate}
+  @keyframes drift-up {to {transform:translate(-5px,7px)}}
+  .desk-tool .landscape {transition:transform .55s cubic-bezier(.2,.75,.25,1);transform-origin:bottom right}
+  .desk-tool:hover .landscape {transform:scale(1.06)}
+}
+@media print {.landscape {display:none}}

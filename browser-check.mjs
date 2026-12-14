@@ -77,6 +77,13 @@ try {
   const next = await p.locator("#flash-prompt").innerText();
   assert.notEqual(first, next);
   const queue = (await state()).review;
+  const previous = p.getByRole("button", { name: "Previous card" });
+  await previous.click();
+  assert.equal(await p.locator("#flash-prompt").innerText(), first);
+  assert.equal(await previous.count(), 0);
+  await p.getByRole("button", { name: "Reveal answer" }).click();
+  await p.getByRole("button", { name: "Again", exact: true }).click();
+  assert.deepEqual((await state()).review, queue);
   await p.reload();
   assert.equal(await p.locator("#flash-prompt").innerText(), next);
   await home();
@@ -84,6 +91,12 @@ try {
   await p.getByRole("button", { name: "Reveal answer" }).click();
   await p.getByRole("button", { name: "Tomorrow" }).click();
   assert.deepEqual((await state()).review, { total: queue.total, queue: queue.queue.slice(1) });
+  await previous.click();
+  assert.deepEqual((await state()).review, queue);
+  assert.equal(await p.locator("#flash-prompt").innerText(), next);
+  await p.getByRole("button", { name: "Reveal answer" }).click();
+  await p.getByRole("button", { name: "In a week" }).click();
+  assert.ok((await state()).due[queue.queue[0]] > Date.now() + 6 * 86400000);
   await home();
   await p.getByRole("link", { name: "Set your exam date" }).click();
   assert.equal(new URL(p.url()).hash, "#study-progress");

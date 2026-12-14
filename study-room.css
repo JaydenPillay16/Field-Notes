@@ -142,6 +142,8 @@ main.fieldnotes-page {
 .lesson-reading .option { padding: .8rem .9rem; }
 
 .flash-session { max-width: 44rem; margin-inline: auto; }
+.flash-session .flash-previous { display: flex; margin: 1.65rem auto 0; }
+.flash-complete .flash-previous { margin: .25rem .5rem .25rem 0; }
 .review-meter {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);

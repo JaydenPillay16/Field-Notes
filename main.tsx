@@ -1,3 +1,4 @@
+import { Landscape } from "./Landscape";
 import Syllabus from "./Syllabus";
 import BrandMark from "./BrandMark";
 import examBadge from "./assets/claude-certified-developer-foundations.png";
@@ -363,6 +364,7 @@ export default function App({ heroImages, requestedMenu = false }: { heroImages?
           />
         ) : (
           <header className="pagehead">
+            {!openedLesson && runId === null && !entry && <Landscape section={page} />}
             <h1 tabIndex={-1} ref={heading}>
               {openedLesson
                 ? openedLesson.title
@@ -613,10 +615,25 @@ function Cards({
     [confirmation, confirmReview] = useState("");
   const prompt = useRef<HTMLHeadingElement>(null);
   const answer = useRef<HTMLParagraphElement>(null);
+  const history = useRef<{ review: FlashReview; due: State["due"] }[]>([]);
   const { queue, total } = review;
   const c = cards.find((x) => x.id === queue[0]);
+  function previous() {
+    const last = history.current.pop();
+    if (!last) return;
+    setReview(last.review);
+    set(state => ({ ...state, review: last.review, due: last.due }));
+    flip(false);
+    confirmReview("Previous rating undone.");
+    requestAnimationFrame(() => prompt.current?.focus());
+  }
+  const backButton = history.current.length > 0 && (
+    <button type="button" className="flash-previous" onClick={previous}>Previous card</button>
+  );
   function rate(days: number) {
     if (!c) return;
+    // Preserve queue order even when “Again” moved this card to the end.
+    history.current.push({ review, due: s.due });
     const next = { total, queue: days ? queue.slice(1) : [...queue.slice(1), c.id] };
     set((a) => ({
       ...a,
@@ -662,13 +679,16 @@ function Cards({
           </div>
         )}
       </section>
+      {backButton}
     </div>
   ) : (
     <section className="panel flash-complete">
       <StudyIcon kind="complete" />
       <h2 tabIndex={-1} ref={prompt}>Review complete</h2>
       <p role="status">Your next review dates are saved.</p>
+      {backButton}
       <button onClick={() => {
+        history.current = [];
         confirmReview("");
         const next = { queue: cards.map((x) => x.id), total: cards.length };
         setReview(next);
