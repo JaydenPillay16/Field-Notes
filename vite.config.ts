@@ -19,6 +19,7 @@ function prerenderDesk(): Plugin {
       const mobile = findImage(/\/herbarium-desk-mobile-[\w-]+\.webp$/);
       const desktopAvif = findImage(/\/herbarium-desk-(?!mobile-)[\w-]+\.avif$/);
       const mobileAvif = findImage(/\/herbarium-desk-mobile-[\w-]+\.avif$/);
+      const badge = findImage(/\/claude-certified-developer-foundations-[\w-]+\.png$/);
 
       // Load the same React tree used by the client, without starting an HTTP server.
       const server = await createServer({
@@ -28,7 +29,9 @@ function prerenderDesk(): Plugin {
       });
       try {
         const { renderDesk } = await server.ssrLoadModule("/render-desk.tsx");
-        const desk = renderDesk({ desktop, mobile, desktopAvif, mobileAvif });
+        // SSR imports use development asset URLs. Match the built client on hydration.
+        const desk = renderDesk({ desktop, mobile, desktopAvif, mobileAvif })
+          .replace('src="/assets/claude-certified-developer-foundations.png"', 'src="' + badge + '"');
         html.source = source.replace(
           '<div id="root"></div>',
           () => `<div id="root" data-hero-desktop="${desktop}" data-hero-mobile="${mobile}" data-hero-desktop-avif="${desktopAvif}" data-hero-mobile-avif="${mobileAvif}">${desk}</div>`,
