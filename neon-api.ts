@@ -1,5 +1,5 @@
 import { setup, site } from "./fieldnotes-db.js";
-import { valid } from "./state.ts";
+import { valid } from "./state.js";
 import { isIP } from "node:net";
 
 let service: ReturnType<typeof setup> | undefined;

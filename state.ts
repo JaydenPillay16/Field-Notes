@@ -1,5 +1,5 @@
-import { lessons, starterCards } from "./lessons.ts";
-import { grade, mockBank, practiceQuestion, type Q } from "./questions.ts";
+import { lessons, starterCards } from "./lessons.js";
+import { grade, mockBank, practiceQuestion, type Q } from "./questions.js";
 export const cardCount = starterCards.length + lessons.length;
 export type Run = {
   mock: boolean;

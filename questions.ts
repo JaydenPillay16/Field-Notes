@@ -1,6 +1,6 @@
-import { diagnosis } from "./cases.ts";
-import { lessons } from "./lessons.ts";
-import { mockCases } from "./mock-cases.ts";
+import { diagnosis } from "./cases.js";
+import { lessons } from "./lessons.js";
+import { mockCases } from "./mock-cases.js";
 export type Q = {
   id: string;
   lesson: number;
