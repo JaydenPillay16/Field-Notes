@@ -114,3 +114,92 @@
   [data-theme="dark"] :is(.desk-loop-art, .map-art) { --dark: #193b31; --white: #fffdf7; --ink: #24372d; --forest: #315a45; }
   [data-theme="dark"] .fieldnotes-page :is(.syllabus-index, .practice-mode, .ccdv-intro, .ccdv-facts, .ccdv-index, .ccdv-print, .ccdv-reveal, .ccdv-practice) { border-color: var(--line); }
 }
+
+@media screen {
+  [data-theme="dark"] .syllabus-lessons .chapter .sectionhead { background: #263e35; }
+  [data-theme="dark"] .syllabus-lessons .chapter .sectionhead span { color: var(--gold); }
+  [data-theme="dark"] .chapter-lessons li + li { border-color: var(--line); }
+  [data-theme="dark"] .fieldnotes-page .domainrow:hover { background: var(--sage); color: var(--ink); }
+  [data-theme="dark"] .fieldnotes-page .round-coverage button:not([aria-pressed="true"]) { border-color: #587066; }
+  [data-theme="dark"] .desk-loop .map-pin,
+  [data-theme="dark"] .desk-loop .map-symbol { transition: none; }
+  [data-theme="dark"] .lesson-reading .steps button[aria-pressed="true"] {
+    color: #15251f;
+    background: #c2e2c6;
+    border-color: #c2e2c6;
+  }
+  [data-theme="dark"] .flash-session .flash { box-shadow: 0 5px 0 #33493f, 0 10px 0 #20352e; }
+  [data-theme="dark"] .study-icon {
+    --icon-ground: #293f34;
+    --icon-edge: #496553;
+    --icon-ink: #dcf3d9;
+    --icon-inlay: #679879;
+    box-shadow: none;
+  }
+  [data-theme="dark"] .study-icon[data-tone="wheat"] {
+    --icon-ground: #473b26; --icon-edge: #74603d; --icon-ink: #ffe0a0; --icon-inlay: #ac7c38;
+  }
+  [data-theme="dark"] .study-icon[data-tone="clay"] {
+    --icon-ground: #482f2a; --icon-edge: #795347; --icon-ink: #ffcfb8; --icon-inlay: #b76a55;
+  }
+  [data-theme="dark"] .study-icon[data-tone="mist"] {
+    --icon-ground: #213f40; --icon-edge: #426765; --icon-ink: #c6f1e9; --icon-inlay: #589c92;
+  }
+  [data-theme="dark"] .desk-loop-art { background: #162720; }
+  [data-theme="dark"] .desk-loop-art .terrain { color: #8eb39e; }
+  [data-theme="dark"] .terrain .map-pin { fill: #223b31; stroke: #b7d8bd; }
+  [data-theme="dark"] .desk-loop .map-symbol { color: #ecf5e8; }
+  [data-theme="dark"] .desk-loop .map-stage {
+    fill: #e3eddd;
+    stroke: #162720;
+    stroke-width: 4px;
+    paint-order: stroke;
+  }
+  [data-theme="dark"] .desk-loop .trail { stroke: #93b7a2; }
+  [data-theme="dark"] .desk-loop .trail-progress { stroke: #f5cc81; }
+  [data-theme="dark"] .desk-loop [data-blocked="true"] .trail-progress { stroke: #ffab95; }
+  [data-theme="dark"] .desk-loop [data-active="true"] .map-stage { fill: #ffdb98; }
+  [data-theme="dark"] .desk-loop [data-active="true"] .map-pin { fill: #f3c77f; stroke: #ffe7b8; }
+  [data-theme="dark"] .desk-loop [data-active="true"] .map-symbol { color: #352814; }
+  [data-theme="dark"] .desk-loop [data-active="true"] .map-halo { fill: #745e37; }
+  [data-theme="dark"] .fieldnotes-page :is(.resource-controls, .chapter, .panel, .diagram, .ccdv-comparison td, .ccdv-comparison th, .account-actions) { border-color: var(--line); }
+  [data-theme="dark"] .fieldnotes-page :is(.quiz .option.selected, .lesson-reading .option.selected) { border-color: #b0d8b9; background: #29483a; }
+  [data-theme="dark"] .fieldnotes-page .mock-quiz .option.selected { background: #494026; border-color: var(--gold-light); }
+  [data-theme="dark"] .fieldnotes-page .quiz .primary:disabled { color: #b5c5bb; background: #293831; border-color: var(--line); }
+  [data-theme="dark"] .fieldnotes-page .account-card input::placeholder { color: var(--muted); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+  @supports (animation-timeline: scroll()) {
+    .fieldnotes-app:not(.account-entry) .fieldnotes-header::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 -1px;
+      height: 3px;
+      pointer-events: none;
+      background: var(--forest);
+      transform-origin: left;
+      transform: scaleX(0);
+      animation: reading-line linear both;
+      animation-timeline: scroll(root block);
+    }
+    @keyframes reading-line { to { transform: scaleX(1); } }
+    .herbarium-hero { overflow: clip; }
+    .herbarium-photo {
+      animation: paper-depth linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0 100svh;
+    }
+    @keyframes paper-depth { to { transform: translateY(6%) scale(1.04); } }
+    .desk-tool-grid, .desk-reading-grid {
+      animation: desk-arrival linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 34%;
+    }
+    @keyframes desk-arrival { from { transform: translateY(14px); } to { transform: translateY(0); } }
+  }
+}
+@media (max-width: 760px) {
+  .fieldnotes-nav-wrap.is-open { max-height: calc(100dvh - var(--header-height)); overflow-y: auto; }
+  .desk-loop-art .terrain { max-height: none; }
+}

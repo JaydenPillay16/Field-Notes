@@ -77,7 +77,6 @@
   top: var(--ccdv-scroll);
   max-height: calc(100dvh - var(--ccdv-scroll) - 1rem);
   overflow: auto;
-  overscroll-behavior: contain;
   padding: .55rem;
   border: 1px solid var(--study-rule);
   border-radius: var(--study-radius);
@@ -118,7 +117,7 @@
 .ccdv-content { min-width: 0; }
 .ccdv-content > section + section { margin-top: clamp(2.2rem, 5vw, 3.8rem); }
 .ccdv-content :is(h2, h3, p) { margin: 0; }
-.ccdv-content h2 { color: var(--dark); scroll-margin-top: var(--ccdv-scroll); }
+.ccdv-content h2 { color: var(--dark); scroll-margin-top: .35rem; }
 .ccdv-content h3 { color: var(--dark); line-height: 1.22; }
 .ccdv-content h2 + :is(p, dl, div, ul) { margin-top: .75rem; }
 .ccdv-content p + p { margin-top: .45rem; }
@@ -215,7 +214,7 @@
 .ccdv-practice { margin-top: .9rem; }
 
 @media (max-width: 850px) {
-  .ccdv-sheet { --ccdv-scroll: calc(var(--header-height) + 3.8rem); }
+  .ccdv-content h2 { scroll-margin-top: 3.8rem; }
   .ccdv-index { display: none; }
   .ccdv-layout { grid-template-columns: minmax(0, 1fr); }
   .ccdv-mobile-index { display: block; position: sticky; top: calc(var(--header-height) + .35rem); z-index: 2; }

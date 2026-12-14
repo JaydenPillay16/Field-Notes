@@ -286,7 +286,7 @@ main.fieldnotes-page {
 .round-coverage strong { font-variant-numeric: tabular-nums; }
 .round-domain-toggle { margin-top: .45rem; padding-inline: 0; border-color: transparent; background: transparent; text-underline-offset: .2em; text-decoration: underline; }
 .round-answers { grid-area: 1 / 1; }
-#round-answers-title { scroll-margin-top: 5.25rem; }
+#round-answers-title { scroll-margin-top: .25rem; }
 .round-answer-scope { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem .65rem; }
 .round-answer-scope button { padding: .4rem .6rem; }
 .round-filters { display: flex; flex-wrap: wrap; gap: .45rem; margin: .85rem 0; }
@@ -328,17 +328,45 @@ main.fieldnotes-page {
 
 .fieldnotes-footer {
   width: min(calc(100% - 2 * var(--desk-gutter)), var(--desk-width));
-  margin-inline: auto;
-  display: flex;
-  flex-wrap: wrap;
+  margin: clamp(2.5rem, 6vw, 5rem) auto 0;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 1.6rem;
   align-items: center;
-  justify-content: space-between;
-  gap: .6rem 1rem;
-  color: #536054;
+  color: var(--muted);
+  padding: 2rem 0 1rem;
+  border-color: var(--line);
 }
 .fieldnotes-page .fieldnotes-footer { width: 100%; }
-.fieldnotes-footer span:first-child { display: inline-flex; gap: .5rem; align-items: center; }
-.fieldnotes-footer span { margin: 0; }
+.exam-identity { display: flex; gap: 1.2rem; align-items: center; }
+.exam-identity img {
+  flex: none;
+  clip-path: polygon(36% 0, 73% 5%, 93% 24%, 99% 57%, 92% 74%, 62% 100%, 33% 97%, 12% 82%, 0 59%, 1% 38%, 10% 20%);
+}
+.exam-identity strong { font: 500 clamp(1.15rem, 2vw, 1.5rem)/1.2 var(--title); color: var(--dark); }
+.exam-identity p { margin: .4rem 0 0; max-width: 49ch; color: var(--study-muted, var(--ink)); }
+.fieldnotes-footer nav { display: grid; justify-items: start; }
+.fieldnotes-footer a, .footer-base button {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 44px;
+  color: var(--forest);
+  font-weight: 600;
+  text-decoration: none;
+}
+.fieldnotes-footer small { border: 1px solid var(--line); border-radius: .3rem; padding: .07rem .3rem; font: .75rem var(--mono); }
+.footer-base { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; padding-top: 1rem; border-top: 1px solid var(--line); }
+.footer-base a { font: 500 1.3rem var(--title); color: var(--dark); }
+.footer-base .brand-mark { width: 30px; height: 30px; }
+.footer-base button { background: transparent; border: none; padding: 0; }
+.fieldnotes-footer :is(a,button):hover { text-decoration: underline; text-underline-offset: .25em; }
+@media (max-width: 760px) {
+  .fieldnotes-footer { grid-template-columns: 1fr; gap: 1rem; }
+  .exam-identity { align-items: start; gap: .85rem; }
+  .exam-identity img { width: 68px; height: 68px; }
+  .fieldnotes-footer nav { display: flex; flex-wrap: wrap; column-gap: 1.2rem; }
+}
 
 .fieldnotes-backup {
   display: inline-flex;
@@ -370,7 +398,7 @@ main.fieldnotes-page {
 .account-file { background: var(--study-sage); }
 .file-backup-preview { margin-top: 1.15rem; padding-top: 1rem; border-top: 1px solid #c5d2c1; }
 .file-backup-preview h3, .file-backup-preview h4 { margin: 0 0 .4rem; }
-.file-backup-preview h3 { scroll-margin-top: calc(var(--header-height) + .65rem); }
+.file-backup-preview h3 { scroll-margin-top: .25rem; }
 .file-backup-preview h3:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: .25rem; }
 .file-backup-preview h4 { font: 700 var(--text-size)/1.45 var(--body); }
 .file-backup-name { overflow-wrap: anywhere; color: var(--study-muted); }

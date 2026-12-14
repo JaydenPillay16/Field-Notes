@@ -1,5 +1,6 @@
 import Syllabus from "./Syllabus";
 import BrandMark from "./BrandMark";
+import examBadge from "./assets/claude-certified-developer-foundations.png";
 import StudyDesk from "./StudyDesk";
 import NavTabs from "./NavTabs";
 import ThemeToggle from "./ThemeToggle";
@@ -133,7 +134,7 @@ export default function App({ heroImages, requestedMenu = false }: { heroImages?
   useLayoutEffect(() => {
     if (focusOnChange.current !== route) return;
     focusOnChange.current = null;
-    window.scrollTo(0, 0);
+    window.scrollTo({ top: 0, behavior: "instant" });
     heading.current?.focus({ preventScroll: true });
   }, [route]);
   useEffect(() => {
@@ -470,10 +471,25 @@ export default function App({ heroImages, requestedMenu = false }: { heroImages?
               }}
             />
           ))}
-        <footer className="fieldnotes-footer">
-          <span><StudyGlyph kind="book" size={16} /> Fieldnotes</span>
-          <a href="#/account" onClick={event => followStudyLink(event, () => goto("Account"))}>Manage progress</a>
-          <span>Independent study guide for Claude Certified Developer – Foundations</span>
+        <footer className="fieldnotes-footer" aria-label="Fieldnotes study guide">
+          <div className="exam-identity">
+            <img src={examBadge} alt="" width="84" height="84" loading="lazy" />
+            <div>
+              <strong>Claude Certified Developer – Foundations</strong>
+              <p>Fieldnotes is an independent study guide for this Anthropic exam.</p>
+            </div>
+          </div>
+          <nav aria-label="Study shortcuts">
+            <a href={guide} target="_blank" rel="noopener noreferrer">Official exam guide <small>PDF</small></a>
+            <a href="#/account" onClick={event => followStudyLink(event, () => goto("Account"))}>Manage progress</a>
+          </nav>
+          <div className="footer-base">
+            <a href="#/" onClick={event => followStudyLink(event, () => goto("Study desk"))}><BrandMark />Fieldnotes</a>
+            <button type="button" onClick={() => {
+              (heading.current ?? main.current)?.focus({ preventScroll: true });
+              window.scrollTo({ top: 0 });
+            }}>Back to top</button>
+          </div>
         </footer>
       </main>
     </div>
