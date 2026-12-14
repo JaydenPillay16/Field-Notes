@@ -38,8 +38,8 @@
   .herbarium-title h1#desk-title {
     max-width: none;
     letter-spacing: -.045em;
-    font-weight: 470;
-    text-shadow: 0 .045em .24em #091e1699;
+    font-weight: 600;
+    text-shadow: 0 .045em .22em #091e1680;
   }
   .herbarium-title em {
     display: block;
@@ -47,11 +47,9 @@
     position: relative;
     color: #ffda91;
     font-size: 1.12em;
-    font-weight: 430;
-  }
-  .herbarium-title em::after {
-    content:"";position:absolute;left:104%;top:12%;width:.46em;height:.46em;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%23ffdf9e' d='M16 10Q17 27 30 29Q17 30 16 47Q15 30 2 29Q15 27 16 10M35 0Q36 10 44 11Q36 12 35 22Q34 12 26 11Q34 10 35 0'/%3E%3C/svg%3E") center/contain no-repeat;
+    font-weight: 620;
+    letter-spacing: -.055em;
+    text-shadow: 0 .035em .2em #091e1660;
   }
 }
 @media screen and (max-width:900px){

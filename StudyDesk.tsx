@@ -63,7 +63,7 @@ export default function StudyDesk({
         <div className="herbarium-opening desk-width">
           <div className="herbarium-title">
             <h1 id="desk-title" tabIndex={-1} ref={heading}>
-              Your study <em>desk.</em>
+              Your study <em>desk</em>
             </h1>
             <p>Prepare for Claude Certified Developer – Foundations.</p>
           </div>
