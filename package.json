@@ -12,7 +12,7 @@
     "dev:cloudflare": "wrangler dev --local",
     "migrate:cloudflare": "wrangler d1 migrations apply fieldnotes-study --remote",
     "deploy:cloudflare": "npm run build && npm run check:worker && wrangler deploy",
-    "test": "node --experimental-strip-types tests.mjs"
+    "test": "tsx tests.mjs"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.3.1",
@@ -29,6 +29,7 @@
     "@playwright/test": "^1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "tsx": "^4.23.16",
     "typescript": "^5",
     "vite": "^7",
     "wrangler": "^4.172.1"

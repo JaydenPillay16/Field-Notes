@@ -7,6 +7,13 @@ import ProgressSummary from "./ProgressSummary";
 import type { AutomaticBackup } from "./use-automatic-backup";
 
 type Mode = "sign-in" | "sign-up";
+// Postgres JSONB can return object keys in a different order.
+function comparable(state: State) {
+  return JSON.stringify(state, (_, value) =>
+    value && typeof value === "object" && !Array.isArray(value)
+      ? Object.fromEntries(Object.keys(value).sort().map(key => [key, value[key]]))
+      : value);
+}
 type Props = {
   state: State;
   mode: Mode;
@@ -59,7 +66,10 @@ export default function Account({ state, mode, navigate, restore, automatic }: P
           setBackup(initial);
           await automatic.align(result.id, initial);
           setStatus("Signed in. Automatic backup is on.");
-        } else if (JSON.stringify(state) === JSON.stringify(fresh())) {
+        } else if (comparable(state) === comparable(saved.snapshot)) {
+          await automatic.align(result.id, { ...saved, snapshot: state });
+          setStatus("Signed in. Automatic backup is on.");
+        } else if (comparable(state) === comparable(fresh())) {
           restore(saved.snapshot);
           await automatic.align(result.id, saved);
           setStatus("Progress restored. Automatic backup is on.");
@@ -115,13 +125,13 @@ export default function Account({ state, mode, navigate, restore, automatic }: P
   function enableAutomaticBackup() {
     void action(async () => {
       if (!signedIn || backup === undefined) return;
-      if (backup && JSON.stringify(backup.snapshot) !== JSON.stringify(state)) {
+      if (backup && comparable(backup.snapshot) !== comparable(state)) {
         setStatus("Choose Save this device or Restore cloud backup to match the two copies first.");
         return;
       }
       const base = backup ?? await writeBackup(signedIn.id, state, 0);
       setBackup(base);
-      await automatic.align(signedIn.id, base);
+      await automatic.align(signedIn.id, { ...base, snapshot: state });
       setStatus("Automatic backup is on for this device.");
     });
   }

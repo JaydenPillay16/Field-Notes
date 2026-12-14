@@ -137,7 +137,8 @@ try {
   assert.equal(sent.headers.getSetCookie().length, 2);
   assert.deepEqual(await sent.json(), { ok: true });
   delete process.env.FIELDNOTES_WORKER_ORIGIN;
-  const awaitingSetup = await sessionEntry.fetch(new Request(site + sessionPath));
+  assert.equal((await sessionEntry.fetch(new Request(site + sessionPath))).status, 403);
+  const awaitingSetup = await proxyCloudRequest(new Request(site + sessionPath));
   assert.equal(awaitingSetup.status, 503);
   assert.equal((await awaitingSetup.json()).code, cloudSetupNeeded);
   assert.equal(forwarded, 1);
