@@ -4,6 +4,7 @@ import ClaudePixel from "./ClaudePixel";
 import Syllabus from "./Syllabus";
 import BrandMark from "./BrandMark";
 import examBadge from "./assets/claude-certified-developer-foundations.png";
+import entryBadge from "./assets/entry-badge.webp";
 import StudyDesk from "./StudyDesk";
 import NavTabs from "./NavTabs";
 import ThemeToggle from "./ThemeToggle";
@@ -385,7 +386,7 @@ export default function App({ heroImages, requestedMenu = false }: { heroImages?
           />
         ) : (
           <header className="pagehead">
-            {entry && <img src={examBadge} width="64" height="64" alt="" />}
+            {entry && <img src={entryBadge} width="64" height="64" alt="" />}
             {!openedLesson && runId === null && !entry && <Landscape section={page} />}
             <h1 tabIndex={-1} ref={heading}>
               {entry ? <>Claude Certified Developer <em>Foundations</em></> : openedLesson
