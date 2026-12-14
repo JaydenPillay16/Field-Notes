@@ -2,6 +2,7 @@ import Syllabus from "./Syllabus";
 import BrandMark from "./BrandMark";
 import StudyDesk from "./StudyDesk";
 import NavTabs from "./NavTabs";
+import ThemeToggle from "./ThemeToggle";
 import StudyIcon, { StudyGlyph } from "./StudyIcon";
 import Account from "./Account";
 import { callApi, type CloudAccount } from "./cloud-backup";
@@ -277,6 +278,7 @@ export default function App({ heroImages, requestedMenu = false }: { heroImages?
             <BrandMark />
             <span>Fieldnotes</span>
           </a>
+          <ThemeToggle />
           <button
             className="fieldnotes-menu"
             aria-label={mobile ? "Close navigation" : "Open navigation"}

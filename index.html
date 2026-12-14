@@ -10,6 +10,13 @@
     <meta name="theme-color" content="#173c31" />
     <script>
       try {
+        const choice = localStorage.getItem("fieldnotes.theme");
+        if (choice === "dark" || (choice !== "light" && matchMedia("(prefers-color-scheme: dark)").matches)) {
+          document.documentElement.dataset.theme = "dark";
+          document.querySelector('meta[name="theme-color"]').content = "#101c19";
+        }
+      } catch {}
+      try {
         if (location.protocol === "https:" && (!location.hash || location.hash === "#/") &&
             !localStorage.getItem("fieldnotes.ccdv.v1")) {
           history.replaceState(history.state, "", "#/sign-in");
