@@ -1,4 +1,5 @@
 import { Landscape } from "./Landscape";
+import { useCardSwipe } from "./use-card-swipe";
 import ClaudePixel from "./ClaudePixel";
 import Syllabus from "./Syllabus";
 import BrandMark from "./BrandMark";
@@ -691,6 +692,12 @@ function Cards({
     );
     requestAnimationFrame(() => prompt.current?.focus());
   }
+  function reveal() {
+    if (show) return;
+    flip(true);
+    requestAnimationFrame(() => answer.current?.focus());
+  }
+  const swipe = useCardSwipe(review, rate, reveal);
   return c ? (
     <div className="flash-session">
       <div className="review-meter">
@@ -700,16 +707,15 @@ function Cards({
       <div className="flash-confirmation" role="status">
         {confirmation && <span key={queue.join(",")}>{confirmation}</span>}
       </div>
-      <section className="flash" aria-labelledby="flash-prompt">
+      <div className="flash-stack">
+      <section className="flash" aria-labelledby="flash-prompt" {...swipe}>
+        <div className="swipe-label" aria-hidden="true" />
         <ClaudePixel style={show ? "reader" : "scholar"} />
         <h2 id="flash-prompt" tabIndex={-1} ref={prompt}>{c.front}</h2>
         {show ? (
           <p className="reveal" tabIndex={-1} ref={answer}>{c.back}</p>
         ) : (
-          <button className="cream" onClick={() => {
-            flip(true);
-            requestAnimationFrame(() => answer.current?.focus());
-          }}>
+          <button className="cream" onClick={reveal}>
             Reveal answer
           </button>
         )}
@@ -721,6 +727,8 @@ function Cards({
           </div>
         )}
       </section>
+      </div>
+      <p className="swipe-help">{!show && "Tap to reveal. "}Swipe left to try again or right to review <span>in a week.</span></p>
       {backButton}
     </div>
   ) : (
