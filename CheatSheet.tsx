@@ -68,7 +68,7 @@ export default function CheatSheet({ read }: { read: (id: number) => void }) {
       <div className="ccdv-intro">
         <div>
           <p>Use this guide to learn the essentials in two days or refresh your memory after studying. Start with the five-minute review, then use the domain notes and recall questions to check what you remember.</p>
-          <small>Aligned with Anthropic’s {guideEffective} exam guide</small>
+          <small>CCDV-F · Exam guide v1.1 · Effective {guideEffective}</small>
         </div>
         <button type="button" className="ccdv-print" onClick={() => window.print()}><StudyGlyph kind="print" size={17} /> Print cheat sheet</button>
         <dl className="ccdv-facts">
@@ -129,6 +129,10 @@ export default function CheatSheet({ read }: { read: (id: number) => void }) {
                   <ol>{steps.map((step) => <li key={step}>{step}</li>)}</ol>
                 </div>
               ))}
+            </div>
+            <div className="ccdv-exam-tip">
+              <h3>Hands-on rehearsal</h3>
+              <p>Build a small order tracker with a read-only lookup tool and sample data. Run three cases, one with a valid order, one missing its ID and one belonging to another customer. Check the tool arguments, result ID and final answer. The last two cases should ask for clarification or deny access without exposing another order.</p>
             </div>
             <div className="ccdv-exam-tip">
               <h3>During the exam</h3>

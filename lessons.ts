@@ -37,7 +37,7 @@ const rows: [
   [
     1,
     "The agent loop",
-    "Claude requests a tool. Your application checks its arguments, runs it and returns the result. The model can then answer or request another action. The harness owns the loop; hooks can enforce required checks before an action.",
+    "For a client tool, Claude proposes a call. Your application checks access and arguments, runs it and returns the result with the matching tool_use_id. Claude can then answer or ask for another action. Server tools run on the platform.",
     "A shopper asks where a parcel is. Claude requests the order lookup, the application fetches its status, and Claude uses that result to answer.",
     "Decide | Act | Observe | Finish",
     "Claude requests a customer lookup. Which component executes this client-side tool?",
@@ -104,7 +104,7 @@ const rows: [
     3,
     "Operating Claude Code",
     "Project instructions give Claude persistent context. Settings control operational behaviour such as permissions. Inspect the active scope when a command behaves differently across machines.",
-    "A teammate changes a local permission setting. Compare local, project, user and managed settings before editing shared instructions.",
+    "Only one teammate sees an extra permission prompt. Compare .claude/settings.local.json with shared .claude/settings.json, user defaults and managed rules. Check the effective permissions before editing CLAUDE.md.",
     "Identify surface | Inspect scope | Check effective setting",
     "Only one teammate gets an extra permission prompt. What should you compare?",
     "Effective settings and their scopes",
@@ -148,7 +148,7 @@ const rows: [
     5,
     "Generation controls",
     "Tokens measure input and output. The context window limits what fits in a request. Output limits, sampling and thinking settings affect completeness, variation, latency and cost.",
-    "A summary ends halfway through a sentence. Inspect the stop reason and token usage before changing sampling or rewriting the source.",
+    "A summary ends mid-sentence. With max_tokens, check the output allowance. With model_context_window_exceeded, trim the input or summarize history to make room.",
     "Measure usage | Inspect stop reason | Adjust budget",
     "A response ends with max_tokens. Which constraint was reached?",
     "The output token budget",
@@ -335,11 +335,11 @@ export const starterCards = [
   ],
   [
     "What is streaming?",
-    "Receiving output in events as the response is produced.",
+    "Receiving events while output is generated. content_block_stop ends one block and message_stop ends the message. Handle stream errors separately.",
   ],
   [
     "What does prompt caching reuse?",
-    "Previously processed matching input prefixes.",
+    "An identical input prefix. Put stable material before changing data and check cache_read_input_tokens to confirm a hit.",
   ],
   [
     "What is MCP?",
@@ -349,14 +349,14 @@ export const starterCards = [
     "What is a tool schema?",
     "A structured definition of the inputs accepted by a tool.",
   ],
-  ["What is structured output?", "Output constrained to a specified schema."],
+  ["What is structured output?", "A response constrained to a schema. Check that generation finished and validate business rules before using the values."],
   [
     "What is grounding?",
     "Supporting an answer with supplied or retrieved evidence.",
   ],
   [
     "What is prompt injection?",
-    "Instructions inside untrusted material that try to redirect a model’s behaviour.",
+    "An attempt to redirect the model through a user request or instructions hidden in external material such as a tool result.",
   ],
   [
     "What is least privilege?",

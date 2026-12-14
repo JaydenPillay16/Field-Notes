@@ -7,7 +7,7 @@ export const recallScenarios = [
   },
   {
     lesson: 3, title: "Read a streaming trace",
-    trace: "content_block_stop  index=0\ncontent_block_start index=1, type=tool_use\nmessage_delta       stop_reason=tool_use\nmessage_stop",
+    trace: "content_block_stop  index=0\ncontent_block_start index=1, type=tool_use\ncontent_block_delta index=1, type=input_json_delta\ncontent_block_stop  index=1\nmessage_delta       stop_reason=tool_use\nmessage_stop",
     prompt: "The UI marks the first text block as the complete answer. When should it close the assistant turn, and what happens next?",
     answer: "Wait for message_stop. Validate and execute the complete tool call, then send its result in the following user turn.",
     why: "A block can finish while the message is still streaming. The message-level stop reason tells the application which path to take.",

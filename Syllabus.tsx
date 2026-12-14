@@ -87,7 +87,7 @@ export default function Syllabus({ state, domain, search, onDomain, onSearch, on
         {visible.map((chapter) => (
           <section className="chapter" key={chapter.index} aria-labelledby={`domain-${chapter.index}`}>
             <div className="sectionhead">
-              <h2 id={`domain-${chapter.index}`}>{chapter.name}{chapter.name === "Claude Code" && <ClaudePixel style="coder" />}</h2>
+              <h2 id={`domain-${chapter.index}`} aria-label={chapter.name}>{chapter.name}{chapter.name === "Claude Code" && <ClaudePixel style="coder" />}</h2>
               <span>{weights[chapter.index]}% of exam</span>
             </div>
             <ul className="chapter-lessons">

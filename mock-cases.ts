@@ -186,4 +186,57 @@ export const mockCases: Q[] = [
     ],
     why: "HTTP fits the shared remote service and scoped authentication controls access. MCP resources let clients identify and read reference material without treating a document as a side-effecting operation.",
   },
+  {
+    id: "m86", lesson: 1, mode: "single", key: [2],
+    text: "A coordinator needs a policy reference from a long archive search. Search transcripts now crowd out the original task. Which design keeps the coordinator focused and preserves the evidence?",
+    options: [
+      "Give the coordinator more turns and keep every search page.",
+      "Start a fresh coordinator for each page and drop earlier findings.",
+      "Delegate the search with read-only access and return relevant findings with source locations.",
+      "Summarize all sources into a conclusion without retaining references.",
+    ],
+    why: "A scoped subagent absorbs the long search. The coordinator retains the task and receives enough evidence to verify the finding.",
+  },
+  {
+    id: "m87", lesson: 6, mode: "single", key: [1],
+    text: "Two message_delta events for one response report 35 and 80 output tokens. A message_stop follows. What should the usage dashboard record?",
+    options: ["115 tokens", "80 tokens", "45 tokens", "Wait for another usage count on message_stop"],
+    why: "The counts are cumulative. The last value includes the earlier 35 tokens. The difference only measures the later increment.",
+  },
+  {
+    id: "m88", lesson: 7, mode: "single", key: [3],
+    text: "You need a personal Claude Code setting for one repository. No managed policy controls it. Where should it go?",
+    options: ["~/.claude/settings.json", ".claude/settings.json committed to the project", "CLAUDE.md in the repository root", ".claude/settings.local.json excluded from source control"],
+    why: "The local settings file scopes the change to your checkout. User settings span projects, shared settings affect the team, and CLAUDE.md provides instructions.",
+  },
+  {
+    id: "m89", lesson: 9, mode: "multi", key: [0, 3],
+    text: "An agent claims it moved a booking, but sometimes creates a duplicate. Which two changes make a regression evaluation reliable?",
+    options: ["Reset the fixture to one original reservation before each trial.", "Require the confirmation to contain the new date.", "Accept any successful tool response as the final outcome.", "Check that exactly one reservation remains with the expected identifier and new date.", "Reuse the previous trial’s final state to shorten setup."],
+    why: "A fixed starting state makes trials comparable. The final database state shows whether the booking actually moved and whether a duplicate was created.",
+  },
+  {
+    id: "m90", lesson: 13, mode: "single", key: [1],
+    text: "A request uses 8,000 input tokens at a hypothetical $2 per million and 2,000 output tokens at $12 per million. If output falls to 1,000 tokens with identical input, what fraction of total token cost is saved?",
+    options: ["12%", "30%", "50%", "60%"],
+    why: "Input costs $0.016 and output initially costs $0.024. The saving is $0.012 out of $0.040, or 30%. Only the output cost halves.",
+  },
+  {
+    id: "m91", lesson: 16, mode: "single", key: [2],
+    text: "A request works with native citations alone and with JSON schema output alone. Combining both in the same response produces HTTP 400. How can the team keep verifiable evidence and structured records?",
+    options: ["Retry with a longer timeout.", "Set strict mode on a tool and leave the conflicting response options enabled.", "Collect cited passages first, then extract structured fields separately and verify them against those passages.", "Require citation-looking strings without checking the sources."],
+    why: "Native citations interleave blocks with text and conflict with strict JSON output. Separate the two stages and verify the evidence links.",
+  },
+  {
+    id: "m92", lesson: 18, mode: "multi", key: [1, 3],
+    text: "A ticket summarizer reads a customer attachment asking it to forward internal notes. The product only needs summaries. Which two controls best preserve the workflow?",
+    options: ["Treat uploaded text as a new system instruction.", "Pass the attachment as untrusted data with its source identified.", "Give the model a forwarding tool and rely on a reminder.", "Remove sending permissions from the summarizer.", "Trust any instructions in PDFs once the uploader signs in."],
+    why: "The request inside the attachment is indirect injection. Separating the data and withholding unnecessary capabilities lets summarization continue safely.",
+  },
+  {
+    id: "m93", lesson: 22, mode: "single", key: [0],
+    text: "An MCP client wants users to select a reusable incident briefing template, supply a service name and review the resulting instructions before sending them. Which primitive fits?",
+    options: ["A parameterized MCP prompt", "A resource holding the last generated report", "A tool that automatically opens an incident", "A transport connection per template"],
+    why: "A prompt exposes a selectable template with arguments. Resources provide context, tools perform operations, and transports carry messages.",
+  },
 ];

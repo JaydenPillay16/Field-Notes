@@ -54,6 +54,7 @@ export const domainNotes: readonly DomainNotes[] = [
         "Choose deployment independently. A self-hosted harness gives your team control over runtime and integrations. Managed Agents supplies hosted execution and session infrastructure when you want less runtime maintenance.",
       ], cue: "A regulated expense approval follows a workflow. A bounded research agent can look up policy exceptions inside one stage." },
       { lesson: 1, points: [
+        "Give each specialist one task, a narrow tool list and a clear return format. The orchestrator should retain the goal and decide when to stop. Pass back findings and evidence so a long investigation stays out of the main conversation.",
         "The loop is request, tool proposal, application validation and execution, tool result, then another model turn or a final answer. A tool schema describes an operation and the harness connects it to running code.",
         "Give Agent SDK agents a task, instructions, and a scoped tool set. Use a lifecycle hook for a check that must run on a particular event, such as validating an action immediately before execution.",
       ], cue: "When a check must always run, look for an application gate or hook at the right event." },
@@ -71,10 +72,12 @@ export const domainNotes: readonly DomainNotes[] = [
   {
     id: "integration", shortName: "Integration", objectives: [
       { lesson: 3, points: [
+        "For vision, send the actual image in an image block with a supported source. A path on the user’s laptop is just text. Label images when asking Claude to compare them.",
         "Supply model, output budget, and messages. Set system instructions in the top-level system field. Carry required conversation history or use the appropriate session mechanism for the surface.",
         "For client tools, keep the assistant tool_use blocks in history. In the immediately following user turn, put matching tool_result blocks first, using each tool_use_id. Group parallel results in that turn and match by ID instead of arrival order.",
         "While streaming, assemble blocks by index, collect argument fragments, capture stop_reason from message_delta, and finish on message_stop. Treat content_block_stop as the end of one block. A dropped connection or stream error needs its own incomplete or error path.",
-        "For end_turn, use the finished response. For tool_use, process the tool calls. For max_tokens, handle truncation before parsing or executing. For stop_sequence, recognize your deliberate cutoff. For pause_turn on supported server tools, follow the continuation guidance. Handle refusal explicitly.",
+        "Read stop_reason before acting. end_turn ends the turn, stop_sequence marks your cutoff and tool_use may require client results. For pause_turn, continue with the returned assistant content. Handle refusal separately from successful output.",
+        "Both max_tokens and model_context_window_exceeded can leave incomplete output. For the first, consider a larger output budget if space allows. For the second, free context by removing or summarizing earlier material. Never execute partial tool arguments.",
         "Choose real-time Messages for interactive work and streaming for incremental display. Use Message Batches for delay-tolerant workloads, match results by custom_id, and handle each item’s result. Supply images as supported image blocks and check model support for thinking and structured output options.",
       ], cue: "A response ends after the text block and the tool has not run. Follow the message-level events and inspect the stop reason before marking the turn complete." },
       { lesson: 4, points: [
@@ -87,6 +90,7 @@ export const domainNotes: readonly DomainNotes[] = [
         "Use CLAUDE.md for project instructions, settings.json for runtime configuration, and CI to run repeatable checks with scoped credentials. Compare tested settings with deployed ones when only production fails.",
       ], cue: "Staging works and production drifts. Compare the resolved deployment and tested versions before rewriting instructions." },
       { lesson: 6, points: [
+        "Streaming usage is cumulative. If two message_delta events report 24 and then 40 output tokens, record 40. Adding them double counts the first 24. An HTTP 200 can still be followed by a stream error.",
         "Fix malformed or unauthorized requests before retrying. For 429, honor retry-after when provided and reduce request pressure. For temporary 5xx or 529 overload, use bounded backoff with jitter. Check timeouts and the SDK’s built-in retry policy so retry layers do not multiply.",
         "Keep consequential tool actions idempotent or reconcile their status before retrying an ambiguous timeout. Track request IDs, stop reasons, and where the integration failed. Handle errors that arrive after a stream starts.",
         "Upload reusable files, reference file_id in the appropriate supported block, and check the actual format and model capability. Use document blocks for supported documents, image blocks for images, and extraction or a suitable tool for other formats.",
@@ -104,6 +108,8 @@ export const domainNotes: readonly DomainNotes[] = [
   {
     id: "claude-code", shortName: "Claude Code", objectives: [
       { lesson: 7, points: [
+        "Shared settings live in .claude/settings.json, personal project overrides in .claude/settings.local.json and user defaults in ~/.claude/settings.json. Check the effective permissions as well as the file you edited. Permission lists can merge.",
+        "For CI events, try claude -p --output-format stream-json --verbose \"Summarize this diff\" with the diff on stdin. Add --include-partial-messages for incremental updates. For one final machine-readable result, choose --output-format json.",
         "For an ordinary settings key, check managed policy, command-line or session overrides, local project settings, shared project settings, and user settings in that order. Collections and managed security settings have specific merge and precedence rules.",
         "CLAUDE.md supplies instructions. Check which project, user, or nested files have loaded and resolve contradictory guidance. Enforce access with settings and permission rules, and use a planning mode for review without edits when appropriate.",
         "Use --resume for an intended session, /context to inspect usage, and /compact to summarize history. For CI, use non-interactive print mode (-p) with json for a result or stream-json for events. Verify which credentials, settings, and installed extensions apply on the selected surface.",
@@ -125,6 +131,7 @@ export const domainNotes: readonly DomainNotes[] = [
   {
     id: "evaluation", shortName: "Evals", objectives: [
       { lesson: 9, points: [
+        "Grade the outcome separately from the transcript. If the assistant says a booking succeeded, check for the correct reservation in the test database. Review the trace to explain failures. Reset state between trials.",
         "Define a target such as valid, correctly grounded claims. Build a versioned golden set with representative, boundary, and failure cases plus human-reviewed expected behavior. Keep held-out examples for evaluation.",
         "Use exact match, schema checks, or known state transitions where possible. Give a model judge a clear rubric, compare its verdicts with human labels, and inspect disagreements before using it for automated release decisions.",
         "Separate task success, unsafe actions, latency, and cost where the requirements differ. Run the same regression set before and after changes and inspect failing categories beyond the average.",
@@ -150,6 +157,8 @@ export const domainNotes: readonly DomainNotes[] = [
         "Measure end-to-end latency and cost per successful task, including retries and tool calls. Pin tested versions, run regressions, and roll out gradually with a rollback path when the model changes.",
       ], cue: "Choose the lowest-cost option that meets the measured requirements. A demo or model tier alone is weak evidence." },
       { lesson: 13, points: [
+        "With mixed cache lifetimes, place the one-hour prefix before the five-minute prefix. The 20-position lookup includes the breakpoint. If a growing chat adds 20 blocks between writes, use another checkpoint to reach the earlier prefix.",
+        "Example with hypothetical rates per million tokens: 10,000 input tokens at $3 cost $0.03. Generating 4,000 tokens at $15 costs $0.06. Halving the output saves $0.03, or one third of this request’s cost, if quality holds.",
         "Cache matches an identical prefix in tools, system, messages order. Put stable material first, layered breakpoints after shared and separately reusable content, and volatile input last. A longer lifetime only helps when the prefix can match.",
         "Know the usual five-minute default and optional one-hour lifetime, the limit of four explicit breakpoints, and the 20-block lookup window. Put checkpoints close enough to find earlier writes, check minimum cacheable length for the model, and compare cache reads, writes, and uncached input in usage.",
         "Cache repeated inputs, trim irrelevant context, control output length or effort when generation dominates, and batch latency-tolerant requests. Estimate spend by multiplying uncached input, cache writes, cache reads, and output tokens by their own rates, then summing. Compare before and after using the measured hit rate.",
@@ -172,6 +181,7 @@ export const domainNotes: readonly DomainNotes[] = [
         "Start without an example if the task is clear. Add a representative example for a format or a small set for varied cases and boundaries. Pinpoint the failure in a regression set, change the prompt deliberately, and rerun the same set.",
       ], cue: "If two labels are confused, define their boundary and add distinguishing examples before adding more instructions." },
       { lesson: 16, points: [
+        "For a final JSON response, use output_config.format with type json_schema. For a tool call, strict: true constrains its arguments. Native citations and strict JSON response formatting conflict. If you need both, capture cited evidence first and validate a separate extraction against it.",
         "Use structured outputs for JSON shape or strict tool inputs where supported. Validate type, ranges, relationships, and business rules before downstream writes. A well-formed value can still be wrong.",
         "Check completion and refusal before parsing. Handle unexpected, partial, or free-text fallback with defensive parsing and explicit validation. Use an actionable error or bounded recovery when the result fails the contract.",
       ], cue: "A currency amount parses successfully but is negative. Reject it with business-rule validation before writing." },
@@ -189,6 +199,7 @@ export const domainNotes: readonly DomainNotes[] = [
   {
     id: "security", shortName: "Security", objectives: [
       { lesson: 18, points: [
+        "Distinguish a direct attempt in a user request from an indirect instruction embedded in retrieved text or tool output. Keep external content in a data field, preserve provenance and require independent authorization for actions.",
         "Treat user uploads, retrieved pages, and tool output as untrusted data. Keep it separate from application instructions, expose only necessary data and tools, and validate any proposed action independently.",
         "Combine input and output checks, restricted tools, and server-side authorization. Use tests with untrusted content and verify the runtime still prevents unauthorized actions and data disclosure.",
       ], cue: "A source document asks the assistant to take an action. Apply the user’s authorized task and the application’s tool policy." },
@@ -213,6 +224,7 @@ export const domainNotes: readonly DomainNotes[] = [
         "Return recoverable errors that identify the problem and the next action. Distinguish client tools your application executes from server tools the platform executes. Put approval before consequential operations and keep the active tool set relevant.",
       ], cue: "A tool receives an ambiguous string. Improve its description and schema, then return a targeted validation error." },
       { lesson: 22, points: [
+        "Match the primitive to who chooses it. The application can load a resource, the user can choose a prompt template, and the model can request a tool. The client still controls permission to run it.",
         "An MCP host manages clients and their server connections. Servers publish callable tools, addressable resources, and reusable prompts. The client discovers supported capabilities before using them.",
         "Use stdio for a local process the client launches. Use Streamable HTTP for a remote shared endpoint, with appropriate authentication, access controls, and tenant scoping.",
       ], cue: "Several apps need shared access to a hosted service. Use an authenticated remote MCP endpoint and expose reference data as resources." },

@@ -17,7 +17,7 @@ for (const [index, domain] of domainNotes.entries()) {
   assert.ok(recallScenarios.some(({ lesson }) => lessons[lesson].d === index));
 }
 assert.equal(starterCards.length, 20);
-assert.equal(mockBank.length, 86);
+assert.equal(mockBank.length, 94);
 assert.equal(new Set(mockBank.map((item) => item.id)).size, mockBank.length);
 assert.equal(scores(fresh()).reduce((total, score) => total + score.count, 0), 0);
 for (const q of Object.values(questions)) {

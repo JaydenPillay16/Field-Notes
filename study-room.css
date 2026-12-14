@@ -1,4 +1,5 @@
 .fieldnotes-page {
+  overflow-wrap: anywhere;
   --study-paper: #fffdf6;
   --study-sage: #e9eee2;
   --study-rule: #d7d2c2;
@@ -633,6 +634,11 @@ main.fieldnotes-page {
 
 .claude-pixel {
   --shell: #d97757;
+  -webkit-tap-highlight-color: transparent;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
   display: inline-block;
   width: 84px;
   overflow: visible;
@@ -640,6 +646,13 @@ main.fieldnotes-page {
   vertical-align: middle;
   filter: drop-shadow(0 2px 0 #723a231c);
 }
+button.claude-pixel > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.claude-pixel:focus-visible { outline-offset: 1px; }
 [data-theme="dark"] .claude-pixel {
   --shell: #f39470;
   filter: drop-shadow(0 0 1px #ffddaacc);

@@ -95,7 +95,7 @@ export default function StudyDesk({
 
         <section className="desk-study" aria-labelledby="study-tools-title">
           <div className="desk-section-header">
-            <h2 id="study-tools-title">Study tools<ClaudePixel style="classic" /></h2>
+            <h2 id="study-tools-title" aria-label="Study tools">Study tools<ClaudePixel style="classic" /></h2>
             <a className="desk-date-link" href="#study-progress">
               <StudyGlyph kind="calendar" size={17} />
               {date ? "Exam plan" : "Set your exam date"}

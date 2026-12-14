@@ -455,8 +455,8 @@ export default function App({ heroImages, requestedMenu = false }: { heroImages?
                 ))}
               </div>
               <p className="benchmark">
-                Your study target is 85% on representative practice across
-                domains. The exam uses a scaled passing score of 720.
+                Aim for 85% across domains in practice. Fieldnotes gives partial credit for learning.
+                The exam uses a scaled passing score of 720. Practice percentages don’t convert to that scale.
               </p>
               <h2>Study history</h2>
               {s.runs.length === 0 ? (
