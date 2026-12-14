@@ -15,13 +15,14 @@
         display: grid;
         place-items: center;
         font: 1rem/1.55 system-ui, sans-serif;
-        background: #f7f3e9;
-        color: #193b31;
+        background: #fff4da;
+        color: #102d25;
       }
       main { width: min(100%, 38rem); }
       h1 { margin: .6rem 0; font: 400 clamp(2.6rem, 8vw, 5rem)/1.02 Georgia, serif; }
       a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; text-underline-offset: .25em; }
-      a:focus-visible { outline: 2px solid #a34836; outline-offset: 4px; }
+      a:focus-visible { outline: 2px solid #254e3f; outline-offset: 4px; }
+      @media (prefers-color-scheme: dark) { body { background: #102d25; color: #fff4da; } a:focus-visible { outline-color: #edc37e; } }
     </style>
   </head>
   <body>

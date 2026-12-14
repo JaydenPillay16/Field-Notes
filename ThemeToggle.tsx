@@ -8,7 +8,7 @@ export default function ThemeToggle() {
     const dark = root.dataset.theme !== "dark";
     const apply = () => {
       root.dataset.theme = dark ? "dark" : "light";
-      document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#101c19" : "#173c31");
+      document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#0b211b" : "#102d25");
       try { localStorage.setItem("fieldnotes.theme", root.dataset.theme); } catch {}
     };
     if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) {

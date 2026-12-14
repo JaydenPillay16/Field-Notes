@@ -127,7 +127,7 @@
 
 .ccdv-callout, .ccdv-exam-tip {
   padding: .75rem 1rem;
-  border-inline-start: 3px solid #a18137;
+  border-inline-start: 3px solid var(--bronze);
   border-radius: 0 .55rem .55rem 0;
   background: var(--study-gold);
 }

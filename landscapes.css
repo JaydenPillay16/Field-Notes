@@ -1,13 +1,13 @@
 .landscape {
-  --ridge:#aaa985; --hill:#698876; --wood:#214f43; --lake:#98bcb1; --birds:#385249;
+  --ridge:#aaa985; --hill:#698876; --wood:var(--botanical); --lake:#98bcb1; --birds:var(--botanical);
   display:block; position:absolute; right:0; bottom:0; width:55%; height:auto;
   pointer-events:none; mask-image:linear-gradient(90deg,transparent,#000 41%);
 }
 .landscape .stars {opacity:0}
 [data-theme=dark] .landscape {
-  --ridge:#52626a; --hill:#324f52; --wood:#102c2a; --lake:#426266; --birds:#dfe7cc;
+  --ridge:#486858; --hill:var(--botanical); --wood:var(--deep-forest); --lake:#396854; --birds:#dfe7cc;
 }
-[data-theme=dark] .sky {fill:#233e47}
+[data-theme=dark] .sky {fill:#183d32}
 [data-theme=dark] .stars {opacity:1}
 @media screen {
   .fieldnotes-page .pagehead:has(.landscape) {

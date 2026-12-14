@@ -1,17 +1,17 @@
 /*! Hallmark · Fieldnotes · educational app · paper and survey contours */
 /* The chapter map carries lesson content; the study desk prioritises the next action. */
 :root {
-  --paper: #f4f1e8;
-  --side: #173c31;
-  --white: #fffdf7;
-  --ink: #20332b;
+  --paper: #f6ecd5;
+  --side: var(--deep-forest);
+  --white: var(--ivory);
+  --ink: var(--deep-forest);
   --muted: #68746b;
   --line: #ddd6c7;
-  --forest: #315a45;
-  --dark: #173c31;
-  --moss: #e6c776;
+  --forest: var(--botanical);
+  --dark: var(--deep-forest);
+  --moss: var(--antique-gold);
   --sage: #e8eadf;
-  --mint: #f0e7d1;
+  --mint: var(--parchment);
   --clay: #7d3027;
   --rose: #ffded2;
   --peach-strong: #ffbca8;
@@ -19,9 +19,9 @@
   --lilac: #eee8da;
   --lilac-strong: #d7c7a4;
   --gold: #634b20;
-  --ochre: #f5e9c8;
-  --amber: #e6bd59;
-  --map: #236e56;
+  --ochre: var(--parchment);
+  --amber: var(--antique-gold);
+  --map: var(--botanical);
   --route: #125945;
   --focus: #a34836;
   --hero-edge: #436356;
@@ -1201,13 +1201,13 @@ body {
 }
 .sidebar nav button:hover:not(:disabled) {
   background: rgb(255 255 255 / 8%);
-  color: #fffdf7;
+  color: var(--ivory);
   transform: translateX(2px);
 }
 .sidebar nav .active {
   position: relative;
   background: rgb(255 255 255 / 10%);
-  color: #fffdf7;
+  color: var(--ivory);
 }
 .sidebar nav .active::before {
   content: "";
@@ -1297,7 +1297,7 @@ h3,
   margin: 0 0 9px;
 }
 .hero h2 {
-  color: #fffaf0;
+  color: var(--ivory);
   font-weight: 600;
   letter-spacing: -.045em;
 }
@@ -1349,9 +1349,9 @@ h3,
   font-size: var(--text-size);
 }
 .map-switch button[aria-pressed="true"] {
-  color: #fffaf0;
-  background: #315a45;
-  border-color: #315a45;
+  color: var(--ivory);
+  background: var(--botanical);
+  border-color: var(--botanical);
 }
 .map-note {
   color: #526357;
@@ -1401,7 +1401,7 @@ h3,
 .honey {
   --tool-ink: #654c1e;
   --tool-surface: #f1e6c9;
-  --tool-accent: #e3c46d;
+  --tool-accent: var(--antique-gold);
 }
 .iconbox {
   border-radius: 8px;
@@ -1420,7 +1420,7 @@ h3,
 .desk-panel {
   border-color: #e0d9c9;
   border-radius: 12px;
-  background: #fffdf7;
+  background: var(--ivory);
   box-shadow: 0 4px 14px rgb(56 51 37 / 4%);
 }
 .desk-panel .sectionhead {
@@ -1528,7 +1528,7 @@ h3,
   padding: 17px 18px 8px;
   border: 1px solid #e0d9ca;
   border-radius: 12px;
-  background: #fffdf7;
+  background: var(--ivory);
   box-shadow: 0 4px 14px rgb(56 51 37 / 4%);
 }
 .chapter .sectionhead {
@@ -1610,7 +1610,7 @@ h3,
 }
 .steps button {
   border-radius: 8px;
-  background: #fffdf7;
+  background: var(--ivory);
 }
 .steps small {
   font-family: var(--mono);
@@ -1623,7 +1623,7 @@ h3,
 .option {
   border-radius: 9px;
   border-color: #e0dacc;
-  background: #fffdf7;
+  background: var(--ivory);
   transition: border-color 150ms ease, background 150ms ease, transform 150ms ease;
 }
 .option:hover:not(:disabled) {
@@ -1652,7 +1652,7 @@ h3,
   position: relative;
   border: 1px solid #e0d7c4;
   border-radius: 12px;
-  background: #fffdf7;
+  background: var(--ivory);
   box-shadow: 5px 6px 0 #e4ddcd, 10px 12px 0 #ece7da, 0 12px 30px rgb(54 49 35 / 9%);
 }
 .flash > span {
@@ -1672,12 +1672,12 @@ h3,
 }
 .mock-quiz {
   border-color: #31594a;
-  background: #173c31;
+  background: var(--deep-forest);
   color: #f7f2e5;
 }
 .mock-quiz h2,
 .mock-quiz h3 {
-  color: #fffaf0;
+  color: var(--ivory);
 }
 .mock-quiz .quizmeta,
 .mock-quiz p {
@@ -1685,7 +1685,7 @@ h3,
 }
 .mock-quiz .option {
   background: #f7f4e9;
-  color: #20332b;
+  color: var(--deep-forest);
 }
 .mock-quiz progress {
   background: #425b4d;
@@ -1694,7 +1694,7 @@ h3,
   background: #425b4d;
 }
 .mock-quiz progress::-webkit-progress-value {
-  background: #e6bd59;
+  background: var(--antique-gold);
 }
 .resource-list {
   gap: 10px;
@@ -1702,7 +1702,7 @@ h3,
 .resource-list a {
   border-color: #e0d9ca;
   border-radius: 10px;
-  background: #fffdf7;
+  background: var(--ivory);
   transition: transform 160ms ease, box-shadow 160ms ease;
 }
 .resource-list a:hover {
@@ -1723,13 +1723,13 @@ footer {
   .mobile-bar {
     position: sticky;
     top: 0;
-    color: #fffaf0;
-    background: #173c31;
+    color: var(--ivory);
+    background: var(--deep-forest);
     border: 0;
     box-shadow: 0 5px 16px rgb(20 44 34 / 18%);
   }
   .sidebar.shown {
-    background-color: #173c31;
+    background-color: var(--deep-forest);
     background-image: repeating-radial-gradient(ellipse at 35% 20%, transparent 0 29px, rgb(224 217 193 / 7%) 30px 31px, transparent 32px 48px);
     border-color: rgb(255 255 255 / 10%);
   }
@@ -1787,16 +1787,16 @@ a svg {
   height: 46px;
   flex: 0 0 46px;
   border-radius: 50%;
-  border: 1px solid color-mix(in srgb, var(--tool-ink, #315a45) 22%, transparent);
-  background: var(--tool-ink, #315a45);
-  color: var(--tool-surface, #fffdf7);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--tool-accent, #e6bd59) 55%, transparent), 0 4px 9px rgb(40 44 33 / 13%);
+  border: 1px solid color-mix(in srgb, var(--tool-ink, var(--botanical)) 22%, transparent);
+  background: var(--tool-ink, var(--botanical));
+  color: var(--tool-surface, var(--ivory));
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--tool-accent, var(--antique-gold)) 55%, transparent), 0 4px 9px rgb(40 44 33 / 13%);
   transition: transform 220ms cubic-bezier(.2,.8,.2,1), box-shadow 220ms ease;
 }
 .tool:hover:not(:disabled) .iconbox,
 .practice-mode:hover .iconbox {
   transform: translateY(-2px) rotate(-6deg) scale(1.06);
-  box-shadow: 0 0 0 5px color-mix(in srgb, var(--tool-accent, #e6bd59) 48%, transparent), 0 8px 13px rgb(40 44 33 / 17%);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--tool-accent, var(--antique-gold)) 48%, transparent), 0 8px 13px rgb(40 44 33 / 17%);
 }
 .tool .iconbox svg {
   width: 23px;
@@ -1834,7 +1834,7 @@ a svg {
   padding: 7px;
   flex: 0 0 34px;
   border-radius: 50%;
-  background: rgb(255 253 247 / 70%);
+  background: rgb(255 244 218 / 70%);
   color: #705727;
 }
 .feedback > strong {
@@ -1884,7 +1884,7 @@ a svg {
   }
   .sidebar nav .active:hover:not(:disabled) {
     background: rgb(255 255 255 / 10%);
-    color: #fffdf7;
+    color: var(--ivory);
   }
   .tool:hover:not(:disabled) {
     border-color: var(--tool-accent);

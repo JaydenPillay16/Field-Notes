@@ -5,11 +5,11 @@ export default function BrandMark() {
       <path
         d="M10 13c4-1 7 0 10 2 3-2 6-3 10-2v14c-4-1-7 0-10 2-3-2-6-3-10-2V13Z"
         fill="none"
-        stroke="#f9eed7"
+        stroke="var(--ivory)"
         strokeWidth="1.6"
         strokeLinejoin="round"
       />
-      <path d="M20 29v-9m0 2c1-4 4-4 6-4-1 3-3 4-6 4Z" fill="none" stroke="#dfbb79" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M20 29v-9m0 2c1-4 4-4 6-4-1 3-3 4-6 4Z" fill="none" stroke="var(--champagne)" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }

@@ -7,13 +7,13 @@
       content="Your personal Claude Developer Foundations study guide with lessons, flashcards, practice scenarios and a timed mock exam."
     />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta name="theme-color" content="#173c31" />
+    <meta name="theme-color" content="#102d25" />
     <script>
       try {
         const choice = localStorage.getItem("fieldnotes.theme");
         if (choice === "dark" || (choice !== "light" && matchMedia("(prefers-color-scheme: dark)").matches)) {
           document.documentElement.dataset.theme = "dark";
-          document.querySelector('meta[name="theme-color"]').content = "#101c19";
+          document.querySelector('meta[name="theme-color"]').content = "#0b211b";
         }
       } catch {}
       try {
@@ -35,7 +35,16 @@
     <meta property="og:image" content="https://field-notes-teal.vercel.app/fieldnotes-cover.jpg" />
     <title>Fieldnotes · Claude Developer Study Guide</title>
     <style>
-      body { margin: 0; background: #19382d; }
+      :root {
+        --deep-forest: #102d25;
+        --botanical: #254e3f;
+        --antique-gold: #d0ac6b;
+        --champagne: #edc37e;
+        --ivory: #fff4da;
+        --parchment: #f6e6bf;
+        --bronze: #ae8448;
+      }
+      body { margin: 0; background: var(--deep-forest); }
       #study-link-status { display: none; }
       .study-link-opening #root { display: none; }
       .study-link-opening #study-link-status {
@@ -45,8 +54,8 @@
         min-height: 100svh;
         padding: 1.5rem;
         box-sizing: border-box;
-        background: #f4eee0;
-        color: #173c31;
+        background: #f6ecd5;
+        color: var(--deep-forest);
         font: 600 1rem/1.5 system-ui, sans-serif;
       }
       #study-link-status button[hidden] { display: none; }
@@ -70,27 +79,27 @@
           z-index: 1;
           position: absolute;
           inset: 0 calc(50% - 1px) 0 0;
-          background: radial-gradient(ellipse at 100% 50%, #254e3f, #102d25 84%);
+          background: radial-gradient(ellipse at 100% 50%, var(--botanical), var(--deep-forest) 84%);
           border-right: 1px solid #dbbb763b;
           animation: part-cover .72s var(--open) .58s both;
           --travel: -103%;
         }
         .book-intro::after {
           inset: 0 0 0 50%;
-          background: radial-gradient(ellipse at 0 50%, #254e3f, #102d25 84%);
+          background: radial-gradient(ellipse at 0 50%, var(--botanical), var(--deep-forest) 84%);
           --travel: 103%;
         }
         .book-pages {
           position: absolute;
           inset: 0 50% 0 0;
-          background: #d0ac6b;
-          box-shadow: inset -5px 0 #f6e6bf, inset -7px 0 #ae8448;
+          background: var(--antique-gold);
+          box-shadow: inset -5px 0 var(--parchment), inset -7px 0 var(--bronze);
           --travel: -103%;
           animation: part-cover .65s var(--open) .66s both;
         }
         .book-pages + .book-pages {
           inset: 0 0 0 50%;
-          box-shadow: inset 5px 0 #f6e6bf, inset 7px 0 #ae8448;
+          box-shadow: inset 5px 0 var(--parchment), inset 7px 0 var(--bronze);
           --travel: 103%;
         }
         .book-intro svg {
@@ -122,19 +131,19 @@
     </style>
     <link
       rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23193b31'/%3E%3Cpath d='M10 13c4-1 7 0 10 2 3-2 6-3 10-2v14c-4-1-7 0-10 2-3-2-6-3-10-2V13Z' fill='none' stroke='%23f9eed7' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cpath d='M20 29v-9m0 2c1-4 4-4 6-4-1 3-3 4-6 4Z' fill='none' stroke='%23dfbb79' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23102d25'/%3E%3Cpath d='M10 13c4-1 7 0 10 2 3-2 6-3 10-2v14c-4-1-7 0-10 2-3-2-6-3-10-2V13Z' fill='none' stroke='%23fff4da' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cpath d='M20 29v-9m0 2c1-4 4-4 6-4-1 3-3 4-6 4Z' fill='none' stroke='%23edc37e' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"
     />
   </head>
   <body>
     <div class="book-intro" aria-hidden="true">
       <div class="book-pages"></div><div class="book-pages"></div>
-      <svg viewBox="0 0 160 136" fill="none" stroke="#fff4da" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+      <svg viewBox="0 0 160 136" fill="none" stroke="var(--ivory)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" focusable="false">
         <g class="book-wing">
           <path d="M80 109Q60 93 28 99V46Q53 41 68 51M80 109Q100 93 132 99V46Q107 41 92 51"/>
           <path stroke-width="1.5" opacity=".65" d="M36 53V91Q56 88 70 96M124 53V91Q104 88 90 96"/>
         </g>
-        <path class="book-stem" pathLength="1" d="M80 109V65Q80 43 102 32" stroke="#edc37e"/>
-        <g class="book-bud" fill="#edc37e" stroke="none">
+        <path class="book-stem" pathLength="1" d="M80 109V65Q80 43 102 32" stroke="var(--champagne)"/>
+        <g class="book-bud" fill="var(--champagne)" stroke="none">
           <path d="M80 61Q78 37 51 31Q55 56 80 61M83 49Q82 23 111 20Q107 43 83 49"/>
           <path d="M80 28Q74 20 80 10Q86 20 80 28" opacity=".68"/>
         </g>
@@ -156,7 +165,7 @@
         setTimeout(dismiss, 1600);
       }
     </script>
-    <noscript><p style="color: #fff9ea; padding: 1.5rem">Fieldnotes needs JavaScript to open lessons and save study progress.</p></noscript>
+    <noscript><p style="color: var(--ivory); padding: 1.5rem">Fieldnotes needs JavaScript to open lessons and save study progress.</p></noscript>
     <div id="study-link-status">
       <p role="status">Opening your study page…</p>
       <button type="button" hidden>Reload page</button>
