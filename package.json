@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "build": "tsc --noEmit && vite build && node migrate-neon.js",
     "build:portable": "tsc --noEmit && vite build --mode portable",
     "preview": "vite preview",
     "check:worker": "tsc -p tsconfig.worker.json",
@@ -18,7 +18,9 @@
     "@fontsource-variable/dm-sans": "^5.3.1",
     "@fontsource-variable/fraunces": "^5.3.1",
     "@fontsource/ibm-plex-mono": "^5",
+    "@types/pg": "^8.23.1",
     "better-auth": "^1.7.30",
+    "pg": "^8.23.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },

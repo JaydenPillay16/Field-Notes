@@ -2,7 +2,7 @@ import { valid, type State } from "./state";
 import { cloudSetupNeeded } from "./cloud-endpoints.js";
 
 export type Backup = { snapshot: State; revision: number; savedAt: string };
-export type CloudAccount = { id: string; email: string };
+export type CloudAccount = { id: string; username: string };
 
 export class CloudError extends Error {
   constructor(message: string, readonly status: number, readonly code?: string) {
@@ -35,8 +35,9 @@ export async function callApi<T>(path: string, method: "GET" | "POST" | "PUT" = 
   return result as T;
 }
 
-export async function readBackup() {
-  const { backup } = await callApi<{ backup: Backup | null }>("/api/progress");
+export async function readBackup(expectedAccount: string) {
+  const { account, backup } = await callApi<{ account: string; backup: Backup | null }>("/api/progress");
+  if (account !== expectedAccount) throw new CloudError("Your account changed. Reload before continuing.", 403);
   return backup === null ? null : checkedBackup(backup);
 }
 

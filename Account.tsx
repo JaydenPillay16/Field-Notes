@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import type { State } from "./state";
+import { fresh, type State } from "./state";
 import { destination, followStudyLink, type StudyLocation } from "./study-navigation";
 import { callApi, CloudError, readBackup, writeBackup, type Backup, type CloudAccount } from "./cloud-backup";
 import { cloudSetupNeeded } from "./cloud-endpoints.js";
@@ -18,10 +18,9 @@ type Props = {
 const savedAtFormat = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" });
 
 export default function Account({ state, mode, navigate, restore, automatic }: Props) {
-  const [email, setEmail] = useState("");
+  const [username, setUsername] = useState("");
   const [signedIn, setSignedIn] = useState<CloudAccount | null>(null);
-  const [code, setCode] = useState("");
-  const [sent, setSent] = useState(false);
+  const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
   const [available, setAvailable] = useState(false);
@@ -29,30 +28,45 @@ export default function Account({ state, mode, navigate, restore, automatic }: P
   const [status, setStatus] = useState("");
   const [error, setError] = useState<Error>();
   const [confirm, setConfirm] = useState<"save" | "restore" | null>(null);
-  const codeInput = useRef<HTMLInputElement>(null);
-  const emailInput = useRef<HTMLInputElement>(null);
+  const usernameInput = useRef<HTMLInputElement>(null);
   const cloudPanel = useRef<HTMLElement>(null);
   const mounted = useRef(false);
   const autoOn = Boolean(signedIn && automatic.account === signedIn.id);
   const optionsBusy = busy || automatic.writing;
   const localOnly = error instanceof CloudError && error.code === cloudSetupNeeded;
 
-  async function getBackup() {
-    const result = await readBackup();
+  async function getBackup(account: string) {
+    setBackup(undefined);
+    const result = await readBackup(account);
     if (mounted.current) setBackup(result);
+    return result;
   }
 
-  async function updateSession() {
-    const result = await callApi<{ email: string | null; id: string | null }>("/api/account/session");
+  async function updateSession(afterLogin = false) {
+    const result = await callApi<{ username: string | null; id: string | null }>("/api/account/session");
     if (!mounted.current) return;
-    if (result.email !== null && (typeof result.email !== "string" || typeof result.id !== "string")) {
+    if (result.username !== null && (typeof result.username !== "string" || typeof result.id !== "string")) {
       throw new Error("Cloud backup is unavailable right now.");
     }
     setAvailable(true);
-    setSignedIn(result.email && result.id ? { id: result.id, email: result.email } : null);
-    if (result.email && result.id) {
+    setSignedIn(result.username && result.id ? { id: result.id, username: result.username } : null);
+    if (result.username && result.id) {
       automatic.observeAccount(result.id);
-      await getBackup();
+      const saved = await getBackup(result.id);
+      if (afterLogin && mounted.current) {
+        if (!saved) {
+          const initial = await writeBackup(result.id, state, 0);
+          setBackup(initial);
+          await automatic.align(result.id, initial);
+          setStatus("Signed in. Automatic backup is on.");
+        } else if (JSON.stringify(state) === JSON.stringify(fresh())) {
+          restore(saved.snapshot);
+          await automatic.align(result.id, saved);
+          setStatus("Progress restored. Automatic backup is on.");
+        } else {
+          setStatus("Signed in. Compare your copies before turning on automatic backup.");
+        }
+      }
     }
   }
 
@@ -78,26 +92,12 @@ export default function Account({ state, mode, navigate, restore, automatic }: P
     }
   }
 
-  const sendCode = () => action(async () => {
-    await callApi("/api/auth/email-otp/send-verification-otp", "POST", { email: email.trim(), type: "sign-in" });
-    setCode("");
-    setSent(true);
-    setStatus("Code sent. It expires in five minutes.");
-    requestAnimationFrame(() => codeInput.current?.focus());
-  });
-
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!sent) {
-      void sendCode();
-      return;
-    }
     void action(async () => {
-      await callApi("/api/auth/sign-in/email-otp", "POST", { email: email.trim(), otp: code });
-      setSent(false);
-      setCode("");
-      await updateSession();
-      setStatus("Signed in.");
+      await callApi("/api/auth/" + mode + "/email", "POST", { username: username.trim(), password });
+      setPassword("");
+      await updateSession(true);
     });
   }
 
@@ -108,7 +108,7 @@ export default function Account({ state, mode, navigate, restore, automatic }: P
       const result = await writeBackup(signedIn.id, state, backup?.revision ?? 0);
       setBackup(result);
       if (autoOn) await automatic.align(signedIn.id, result);
-      setStatus("Progress saved to Cloudflare.");
+      setStatus("Progress saved.");
     });
   }
 
@@ -132,7 +132,7 @@ export default function Account({ state, mode, navigate, restore, automatic }: P
       {!loading && !available && !localOnly && (
         <button type="button" disabled={busy} onClick={() => void action(async () => {
           await updateSession();
-          requestAnimationFrame(() => (emailInput.current ?? cloudPanel.current)?.focus());
+          requestAnimationFrame(() => (usernameInput.current ?? cloudPanel.current)?.focus());
         })}>Retry cloud connection</button>
       )}
       {!loading && !localOnly && available && !signedIn && (
@@ -152,46 +152,33 @@ export default function Account({ state, mode, navigate, restore, automatic }: P
               );
             })}
           </div>
-          <p>{sent ? `Enter the code sent to ${email.trim()}.` : "Use a one-time email code to save or restore your study progress."}</p>
+          <p>Use a username and a password of at least 12 characters. Keep them in a password manager. Email recovery is unavailable.</p>
           <form className="account-form" onSubmit={submit}>
-            {sent ? (
-              <label>
-                Six-digit code
-                <input ref={codeInput} type="text" inputMode="numeric" autoComplete="one-time-code" required maxLength={6} pattern="[0-9]{6}" value={code} onChange={(event) => setCode(event.target.value.replace(/[^0-9]/g, ""))} />
-              </label>
-            ) : (
-              <label>
-                Email address
-                <input ref={emailInput} type="email" autoComplete="email" required maxLength={254} value={email} onChange={(event) => setEmail(event.target.value)} />
-              </label>
-            )}
-            <button className="primary" disabled={busy}>{busy ? "Please wait…" : !sent ? "Send email code" : mode === "sign-up" ? "Create account" : "Sign in"}</button>
-            {sent && (
-              <div className="account-actions">
-                <button type="button" disabled={busy} onClick={() => void sendCode()}>Send a new code</button>
-                <button type="button" disabled={busy} onClick={() => {
-                  setSent(false);
-                  setCode("");
-                  setStatus("");
-                  setError(undefined);
-                  requestAnimationFrame(() => emailInput.current?.focus());
-                }}>Change email</button>
-              </div>
-            )}
+            <label>Username
+              <input ref={usernameInput} autoComplete="username" required minLength={3} maxLength={32} pattern="[a-zA-Z0-9_]{3,32}" title="3–32 letters, numbers or underscores" value={username} onChange={event => setUsername(event.target.value)} />
+            </label>
+            <label>Password
+              <input type="password" required minLength={12} maxLength={128} autoComplete={mode === "sign-up" ? "new-password" : "current-password"} value={password} onChange={event => setPassword(event.target.value)} />
+            </label>
+            <p>Your first sign-in saves this browser’s progress to your account. Use a private browser profile on shared computers.</p>
+            <button className="primary" disabled={busy}>{busy ? "Please wait…" : mode === "sign-up" ? "Create account" : "Sign in"}</button>
           </form>
         </>
       )}
       {!loading && !localOnly && signedIn && (
         <>
           <div className="account-identity">
-            <p>Signed in as <strong>{signedIn.email}</strong></p>
+            <p>Signed in as <strong>{signedIn.username}</strong></p>
             <button type="button" disabled={optionsBusy} onClick={() => void action(async () => {
+              const clear = window.confirm("Clear study progress from this browser when signing out? Unsaved changes will be lost. Choose Cancel to sign out and keep the local copy.");
               await callApi("/api/auth/sign-out", "POST");
               automatic.disable(signedIn.id);
+              if (clear) restore(fresh());
+              setUsername("");
               setSignedIn(null);
               setBackup(undefined);
               setConfirm(null);
-              setStatus("Signed out. Your progress on this device is still available.");
+              setStatus(clear ? "Signed out. Browser progress cleared." : "Signed out. Progress remains on this device.");
             })}>Sign out</button>
           </div>
           <section className="account-automatic" aria-labelledby="automatic-title">
@@ -223,7 +210,7 @@ export default function Account({ state, mode, navigate, restore, automatic }: P
           <div className="account-actions">
             <button className="primary" type="button" disabled={optionsBusy || backup === undefined} onClick={() => backup ? setConfirm("save") : save()}>Save this device</button>
             <button type="button" disabled={optionsBusy || !backup} onClick={() => setConfirm("restore")}>Restore cloud backup</button>
-            <button type="button" disabled={optionsBusy} onClick={() => void action(async () => { setConfirm(null); await getBackup(); })}>Refresh backup</button>
+            <button type="button" disabled={optionsBusy} onClick={() => void action(async () => { setConfirm(null); await getBackup(signedIn.id); })}>Refresh backup</button>
           </div>
           {confirm && (
             <div className="account-confirm">
