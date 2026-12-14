@@ -50,67 +50,74 @@
         font: 600 1rem/1.5 system-ui, sans-serif;
       }
       #study-link-status button[hidden] { display: none; }
-      .field-trip { display: none; }
+      .book-intro { display: none; }
       @media screen and (prefers-reduced-motion: no-preference) {
-        .field-trip {
+        .book-intro {
           position: fixed;
           inset: 0;
           z-index: 1000;
-          display: block;
+          display: grid;
+          place-items: center;
           overflow: hidden;
           pointer-events: none;
           contain: strict;
-          --trip-duration: 1.15s;
-          --trip-ease: cubic-bezier(.45,.02,.22,1);
-          animation: finish-trip var(--trip-duration) step-end forwards;
+          --open: cubic-bezier(.72,0,.16,1);
+          --settle: cubic-bezier(.18,.85,.22,1);
+          animation: shelve 1.32s step-end forwards;
         }
-        .field-trip__paper {
-          position: absolute;
-          inset: 0 auto 0 0;
-          width: calc(100% + 120px);
-          background: #f3e6cf;
-          border-left: 1px solid #ddc39a;
-          animation: open-trip var(--trip-duration) var(--trip-ease) both;
-        }
-        .field-trip__paper::after {
+        .book-intro::before, .book-intro::after {
           content: "";
-          position: absolute;
-          top: 57%;
-          left: 0;
-          right: 0;
-          height: 1px;
-          background: #c9ad82;
-        }
-        .field-trip__van {
-          position: absolute;
           z-index: 1;
-          left: 0;
-          bottom: 43%;
-          width: clamp(94px, 12vw, 150px);
-          transform: translate(-50%, 2px);
-        }
-        .field-trip__landscape {
           position: absolute;
-          inset: 0;
-          overflow: hidden;
+          inset: 0 calc(50% - 1px) 0 0;
+          background: radial-gradient(ellipse at 100% 50%, #254e3f, #102d25 84%);
+          border-right: 1px solid #dbbb763b;
+          animation: part-cover .72s var(--open) .58s both;
+          --travel: -103%;
         }
-        .field-trip__hills {
+        .book-intro::after {
+          inset: 0 0 0 50%;
+          background: radial-gradient(ellipse at 0 50%, #254e3f, #102d25 84%);
+          --travel: 103%;
+        }
+        .book-pages {
           position: absolute;
-          left: calc(92vw - min(44vw, 430px));
-          bottom: 43%;
-          width: min(44vw, 430px);
-          animation: pass-hills var(--trip-duration) var(--trip-ease) both;
+          inset: 0 50% 0 0;
+          background: #d0ac6b;
+          box-shadow: inset -5px 0 #f6e6bf, inset -7px 0 #ae8448;
+          --travel: -103%;
+          animation: part-cover .65s var(--open) .66s both;
         }
-        @keyframes pass-hills {
-          from { transform: translateX(100px); }
-          to { transform: translateX(calc(-100vw - 100px)); }
+        .book-pages + .book-pages {
+          inset: 0 0 0 50%;
+          box-shadow: inset 5px 0 #f6e6bf, inset 7px 0 #ae8448;
+          --travel: 103%;
         }
-        @keyframes open-trip {
-          from { transform: translateX(-100px); }
-          to { transform: translateX(calc(100vw + 100px)); }
+        .book-intro svg {
+          position: relative;
+          z-index: 2;
+          width: clamp(116px, 16vw, 180px);
+          animation: release-mark .26s ease-in .55s both;
         }
-        @keyframes finish-trip { to { visibility: hidden; } }
-        body:focus-within .field-trip { visibility: hidden; }
+        .book-wing {
+          transform-origin: 80px 80px;
+          animation: unfold-cover .52s var(--settle) both;
+        }
+        .book-stem {
+          stroke-dasharray: 1;
+          animation: ink-stem .38s ease-out .12s both;
+        }
+        .book-bud {
+          transform-origin: 80px 61px;
+          animation: sprout-mark .35s var(--settle) .24s both;
+        }
+        @keyframes unfold-cover { from { transform: scaleX(.04) translateY(10px); opacity: 0; } }
+        @keyframes ink-stem { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+        @keyframes sprout-mark { from { transform: scale(0) rotate(24deg); } }
+        @keyframes release-mark { to { transform: scale(1.15); opacity: 0; } }
+        @keyframes part-cover { to { transform: translate3d(var(--travel),0,0); } }
+        @keyframes shelve { to { visibility: hidden; } }
+        body:focus-within .book-intro { display: none; }
       }
     </style>
     <link
@@ -119,31 +126,36 @@
     />
   </head>
   <body>
-    <div class="field-trip" aria-hidden="true">
-      <div class="field-trip__paper">
-        <div class="field-trip__landscape">
-          <svg class="field-trip__hills" viewBox="0 0 360 96" fill="none" focusable="false">
-            <circle cx="244" cy="48" r="30" fill="#e7b468"/>
-            <path d="M0 96Q65 93 112 72T206 72Q265 94 311 81T360 96Z" fill="#d8c49c"/>
-            <path d="M74 96Q137 86 164 88T232 86Q279 73 308 81T360 96Z" fill="#b8b998"/>
-          </svg>
-        </div>
-        <svg class="field-trip__van" viewBox="0 0 116 62" fill="none" focusable="false">
-          <g stroke="#2f473a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
-            <path d="M12 44V24q0-6 7-6h51q5 0 8 4l13 15 12 3q4 1 4 5v7H11Z" fill="#d49b69"/>
-            <path d="M12 36h78l13 4q4 1 4 5v7H11l1-16Z" fill="#47705c"/>
-            <path d="M19 24h19v10H19zm25 0h18v10H44zm24 0h6l9 10H68Z" fill="#f4e6c8"/>
-            <path d="M22 17v-3m38 3v-3M18 13h47" />
-            <rect x="28" y="6" width="28" height="7" rx="2" fill="#b9794d"/>
-            <path d="M34 7v5m15-5v5" stroke="#f6d597"/>
-            <path d="M66 38v10m5-9h4m25 5h5" stroke="#ecce98"/>
-            <path d="M9 51h8m84 0h8" stroke="#bcb8a8" stroke-width="4"/>
-            <g fill="#344136"><circle cx="29" cy="51" r="9"/><circle cx="88" cy="51" r="9"/></g>
-            <g fill="#e7cf9f"><circle cx="29" cy="51" r="4"/><circle cx="88" cy="51" r="4"/></g>
-          </g>
-        </svg>
-      </div>
+    <div class="book-intro" aria-hidden="true">
+      <div class="book-pages"></div><div class="book-pages"></div>
+      <svg viewBox="0 0 160 136" fill="none" stroke="#fff4da" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+        <g class="book-wing">
+          <path d="M80 109Q60 93 28 99V46Q53 41 68 51M80 109Q100 93 132 99V46Q107 41 92 51"/>
+          <path stroke-width="1.5" opacity=".65" d="M36 53V91Q56 88 70 96M124 53V91Q104 88 90 96"/>
+        </g>
+        <path class="book-stem" pathLength="1" d="M80 109V65Q80 43 102 32" stroke="#edc37e"/>
+        <g class="book-bud" fill="#edc37e" stroke="none">
+          <path d="M80 61Q78 37 51 31Q55 56 80 61M83 49Q82 23 111 20Q107 43 83 49"/>
+          <path d="M80 28Q74 20 80 10Q86 20 80 28" opacity=".68"/>
+        </g>
+      </svg>
     </div>
+    <script>
+      {
+        const intro = document.querySelector(".book-intro");
+        const dismiss = () => {
+          intro.remove();
+          window.removeEventListener("pointerdown", dismiss);
+          window.removeEventListener("keydown", dismiss);
+        };
+        window.addEventListener("pointerdown", dismiss);
+        window.addEventListener("keydown", dismiss);
+        intro.addEventListener("animationend", event => {
+          if (event.animationName === "shelve") dismiss();
+        });
+        setTimeout(dismiss, 1600);
+      }
+    </script>
     <noscript><p style="color: #fff9ea; padding: 1.5rem">Fieldnotes needs JavaScript to open lessons and save study progress.</p></noscript>
     <div id="study-link-status">
       <p role="status">Opening your study page…</p>
