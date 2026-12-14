@@ -20,6 +20,38 @@ main.fieldnotes-page {
 .fieldnotes-page .pagehead h1 { margin-bottom: 0; }
 .fieldnotes-page .pagehead p { margin: .55rem 0 0; color: var(--study-muted); }
 
+.cheat-loading {
+  --loading-mid: #f3ead4;
+  display: grid;
+  gap: .8rem;
+  min-height: 18rem;
+  padding: clamp(1rem, 3vw, 2rem);
+  border: 1px solid var(--study-rule);
+  border-radius: var(--study-radius);
+  background: var(--study-paper);
+}
+.cheat-loading-copy,
+.cheat-loading-facts span,
+.cheat-loading-section {
+  display: block;
+  min-height: .75rem;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--study-sage) 0 32%, var(--loading-mid) 50%, var(--study-sage) 68%);
+  background-size: 220% 100%;
+  animation: cheat-loading-shimmer 1.8s ease-in-out infinite;
+}
+.cheat-loading-copy { width: min(100%, 65ch); }
+.cheat-loading-copy.short { width: min(54%, 34ch); }
+.cheat-loading-facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: .65rem; padding-block: .7rem; }
+.cheat-loading-facts span { min-height: 4rem; border-radius: .65rem; }
+.cheat-loading-section { width: 42%; min-height: 2rem; margin-top: .6rem; border-radius: .55rem; }
+@keyframes cheat-loading-shimmer { to { background-position: -220% 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .cheat-loading-copy,
+  .cheat-loading-facts span,
+  .cheat-loading-section { animation: none; }
+}
+
 .syllabus-layout {
   display: grid;
   grid-template-columns: minmax(14rem, 1fr) minmax(0, 3fr);
@@ -577,3 +609,4 @@ main.fieldnotes-page {
 .logout-dialog .account-actions button { width: 100%; }
 .logout-dialog::backdrop { background: #122b23a6; backdrop-filter: blur(5px); }
 .fieldnotes-nav-wrap .fieldnotes-backup { white-space: nowrap; }
+

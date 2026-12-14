@@ -405,7 +405,18 @@ export default function App({ heroImages, requestedMenu = false }: { heroImages?
           ))}
         {page === "Flashcards" && <Cards cards={cards} due={due.map((card) => card.id)} s={s} set={set} />}
         {page === "Cheat sheet" && (
-          <Suspense fallback={<p role="status">Opening the cheat sheet…</p>}>
+          <Suspense fallback={
+            <div className="cheat-loading" role="status" aria-label="Loading cheat sheet">
+              <span className="cheat-loading-copy" />
+              <span className="cheat-loading-copy short" />
+              <div className="cheat-loading-facts">
+                <span /><span /><span />
+              </div>
+              <span className="cheat-loading-section" />
+              <span className="cheat-loading-copy" />
+              <span className="cheat-loading-copy short" />
+            </div>
+          }>
             <CheatSheet read={read} />
           </Suspense>
         )}

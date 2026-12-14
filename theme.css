@@ -349,3 +349,6 @@
     4%, 100% { transform: rotate(-28deg) translateX(-220%); opacity: 0; }
   }
 }
+@media screen {
+  [data-theme="dark"] .cheat-loading { --loading-mid: #344b40; }
+}
