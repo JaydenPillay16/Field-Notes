@@ -115,7 +115,7 @@ export default function CheatSheet({ read }: { read: (id: number) => void }) {
             <table className="ccdv-comparison" aria-label="Choosing an architecture or API mode">
               <thead><tr><th scope="col">When you need</th><th scope="col">Choose</th><th scope="col">Why</th></tr></thead>
               <tbody>
-                {comparisons.map(([need, choice, reason]) => <tr key={need}><th scope="row">{need}</th><td>{choice}</td><td>{reason}</td></tr>)}
+                {comparisons.map(([need, choice, reason]) => <tr key={need}><th scope="row">{need}</th><td data-label="Choose">{choice}</td><td data-label="Why">{reason}</td></tr>)}
               </tbody>
             </table>
           </section>
