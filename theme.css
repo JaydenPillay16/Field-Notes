@@ -260,3 +260,18 @@
   :root:not([data-theme="dark"]) .fieldnotes-page progress,
   :root:not([data-theme="dark"]) .desk-progress progress { accent-color: #315a45; }
 }
+
+@media screen {
+  [data-theme="dark"] body,
+  [data-theme="dark"] .herbarium-hero::before {
+    background-image: url("./night-stars.svg");
+  }
+  [data-theme="dark"] .herbarium-hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    mask-image: linear-gradient(105deg, black 15%, transparent 68%);
+  }
+  [data-theme="dark"] .herbarium-opening { position: relative; }
+}
