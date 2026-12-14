@@ -197,7 +197,7 @@ try {
   const lessonLink = sheet.getByRole("link", { name: `Review lesson on ${lessons[0].title}`, exact: true });
   await lessonLink.click();
   await p.getByRole("heading", { name: lessons[0].title, exact: true }).waitFor();
-  await p.getByRole("link", { name: "Backup", exact: true }).click();
+  await p.getByRole("link", { name: "Manage progress", exact: true }).click();
   if (new URL(url).protocol === "file:") {
     await p.getByText("Cloud backup is available on hosted Fieldnotes.", { exact: false }).waitFor();
     assert.equal(await p.getByRole("button", { name: "Retry cloud connection" }).count(), 0);

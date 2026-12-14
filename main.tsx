@@ -57,6 +57,7 @@ export default function App({ heroImages, requestedMenu = false }: { heroImages?
   const [leaving, setLeaving] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const [logoutError, setLogoutError] = useState("");
+  const [discardPending, setDiscardPending] = useState(false);
   const entry = route.page === "Account" && !!route.mode && !user;
   useEffect(() => {
     if (!storageReady || page === "Account" || location.protocol !== "https:") return;
@@ -68,7 +69,7 @@ export default function App({ heroImages, requestedMenu = false }: { heroImages?
     window.addEventListener("focus", refresh);
     return () => { active = false; window.removeEventListener("focus", refresh); };
   }, [storageReady, page === "Account"]);
-  const automatic = useAutomaticBackup(s, storageReady, page !== "Account");
+  const automatic = useAutomaticBackup(s, storageReady, page !== "Account", page === "Study desk", restoreState);
   const openedLesson = route.page === "Syllabus" && route.lesson !== undefined ? lessons[route.lesson] : null;
   const filter = route.page === "Syllabus" ? route.domain ?? -1 : -1;
   const runId = route.page === "Practice" && route.run !== undefined && s.runs[route.run] ? route.run : null;
@@ -238,6 +239,7 @@ export default function App({ heroImages, requestedMenu = false }: { heroImages?
   }
   function askSignOut() {
     menu(false);
+    setDiscardPending(false);
     setLogoutError("");
     dialog.current?.showModal();
   }
@@ -245,6 +247,11 @@ export default function App({ heroImages, requestedMenu = false }: { heroImages?
     if (!user || leaving || automatic.writing) return;
     setLeaving(true);
     try {
+      if (automatic.account === user.id && !await automatic.flush() && clear && !discardPending) {
+        setDiscardPending(true);
+        setLogoutError("Progress could not be synced. Cancel to review your backup, or confirm to discard unsaved changes.");
+        return;
+      }
       await callApi("/api/auth/sign-out", "POST");
       automatic.disable(user.id);
       if (clear) restoreState(fresh());
@@ -319,7 +326,7 @@ export default function App({ heroImages, requestedMenu = false }: { heroImages?
         <p>On a shared computer, clear this browser’s progress. Any changes that haven’t synced will be lost.</p>
         {logoutError && <p role="alert">{logoutError}</p>}
         <div className="account-actions">
-          <button className="primary" disabled={leaving || automatic.writing} onClick={() => void signOut(true)}>Sign out and clear</button>
+          <button className="primary" disabled={leaving || automatic.writing} onClick={() => void signOut(true)}>{leaving ? "Signing out…" : discardPending ? "Discard changes and sign out" : "Sign out and clear"}</button>
           <button disabled={leaving || automatic.writing} onClick={() => void signOut(false)}>Sign out and keep progress</button>
           <button disabled={leaving} onClick={() => dialog.current?.close()}>Cancel</button>
         </div>

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { CloudError, fingerprint, writeBackup, type Backup } from "./cloud-backup";
+import { CloudError, fingerprint, readBackup, writeBackup, type Backup } from "./cloud-backup";
 import type { State } from "./state";
 
 const preferenceKey = "fieldnotes.cloud-backup.v1";
@@ -15,14 +15,15 @@ function savedPreference(): Preference | null {
   return null;
 }
 
-export function useAutomaticBackup(state: State, ready: boolean, canRun: boolean) {
+export function useAutomaticBackup(state: State, ready: boolean, canRun: boolean, onDesk: boolean, restore: (state: State) => void) {
   const [preference, setPreference] = useState<Preference | null>(null);
   const [issue, setIssue] = useState<Issue | null>(null);
   const [writing, setWriting] = useState(false);
   const current = useRef<Preference | null>(null);
-  const activeWrite = useRef(false);
+  const activeWrite = useRef<Promise<boolean> | null>(null);
   const latest = useRef(state);
   const checked = useRef<{ preference: Preference; state: State } | null>(null);
+  const lastWrite = useRef<Preference | null>(null);
 
   useEffect(() => { latest.current = state; }, [state]);
   useEffect(() => {
@@ -67,42 +68,77 @@ export function useAutomaticBackup(state: State, ready: boolean, canRun: boolean
     else if (issue === "session") setIssue(null);
   }
 
-  useEffect(() => {
-    if (!ready || !canRun || !preference || writing || (issue && issue !== "offline") ||
-        (checked.current?.preference === preference && checked.current.state === state)) return;
-    const base = preference;
+  // Navigation and sign-out share the same writer as the debounced study loop.
+  async function flush(): Promise<boolean> {
+    if (activeWrite.current && !await activeWrite.current) return false;
+    const base = current.current;
+    if (!base) return !preference;
+    if (issue && issue !== "offline") return false;
+    if (activeWrite.current) return activeWrite.current;
+    const snapshot = latest.current;
+    if (checked.current?.preference === base && checked.current.state === snapshot) return true;
     const { account, revision, digest } = base;
-
-    async function save() {
-      if (current.current !== base || activeWrite.current) return;
-      activeWrite.current = true;
-      setWriting(true);
+    setWriting(true);
+    const task = (async () => {
       try {
-        const snapshot = latest.current;
         const nextDigest = await fingerprint(JSON.stringify(snapshot));
-        if (current.current !== base) return;
+        if (current.current !== base) return false;
         if (nextDigest === digest) {
           checked.current = { preference: base, state: snapshot };
-          if (issue) setIssue(null);
-          return;
+          setIssue(null);
+          return true;
         }
         const backup = await writeBackup(account, snapshot, revision);
-        if (current.current === base) {
-          const next = { account, revision: backup.revision, digest: nextDigest };
-          remember(next);
-          checked.current = { preference: next, state: snapshot };
-        }
+        if (current.current !== base) return false;
+        const next = { account, revision: backup.revision, digest: nextDigest };
+        remember(next);
+        lastWrite.current = next;
+        checked.current = { preference: next, state: snapshot };
+        return true;
       } catch (error) {
-        if (current.current !== base) return;
+        if (current.current !== base) return false;
         const status = error instanceof CloudError ? error.status : 0;
         setIssue(status === 409 ? "conflict" : status === 401 || status === 403 ? "session" :
           status === 400 || status === 404 ? "device" : "offline");
+        return false;
       } finally {
-        activeWrite.current = false;
+        activeWrite.current = null;
         setWriting(false);
       }
-    }
+    })();
+    activeWrite.current = task;
+    return task;
+  }
 
+  // Only pull into an unchanged desk. Never interrupt an active quiz or discard local work.
+  useEffect(() => {
+    if (!ready || !onDesk || !preference || issue) return;
+    let cancelled = false;
+    const refresh = async () => {
+      const snapshot = latest.current;
+      const stale = () => cancelled || current.current !== preference || latest.current !== snapshot || activeWrite.current;
+      try {
+        if (stale() || await fingerprint(JSON.stringify(snapshot)) !== preference.digest || stale()) return;
+        const copy = await readBackup(preference.account);
+        if (!copy || copy.revision <= preference.revision || stale()) return;
+        const digest = await fingerprint(JSON.stringify(copy.snapshot));
+        if (stale()) return;
+        remember({account: preference.account, revision: copy.revision, digest});
+        restore(copy.snapshot);
+      } catch (error) {
+        if (!stale() && error instanceof CloudError && [401,403].includes(error.status)) setIssue("session");
+      }
+    };
+    if (lastWrite.current !== preference) void refresh();
+    lastWrite.current = null;
+    window.addEventListener("focus", refresh);
+    return () => { cancelled = true; window.removeEventListener("focus", refresh); };
+  }, [ready, onDesk, preference, issue]);
+
+  useEffect(() => {
+    if (!ready || !canRun || !preference || writing || (issue && issue !== "offline") ||
+        (checked.current?.preference === preference && checked.current.state === state)) return;
+    const save = () => { void flush(); };
     const timer = window.setTimeout(save, issue === "offline" ? 20000 : 850);
     window.addEventListener("online", save);
     return () => {
@@ -111,7 +147,7 @@ export function useAutomaticBackup(state: State, ready: boolean, canRun: boolean
     };
   }, [ready, canRun, preference, state, writing, issue]);
 
-  return { account: preference?.account, issue, writing, align, disable, observeAccount };
+  return { account: preference?.account, issue, writing, flush, align, disable, observeAccount };
 }
 
 export type AutomaticBackup = ReturnType<typeof useAutomaticBackup>;

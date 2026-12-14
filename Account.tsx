@@ -69,6 +69,7 @@ export default function Account({ state, mode, navigate, restore, automatic, onS
     if (!current && afterLogin) throw new Error("Sign-in failed. Please allow cookies and try again.");
     if (result.username && result.id) {
       automatic.observeAccount(result.id);
+      if (!afterLogin && automatic.account === result.id) await automatic.flush();
       const saved = await getBackup(result.id);
       if (afterLogin && mounted.current) {
         if (!saved) {
@@ -231,6 +232,12 @@ export default function Account({ state, mode, navigate, restore, automatic, onS
                 <button className="primary" type="button" disabled={optionsBusy} onClick={() => {
                   if (confirm === "save") save();
                   else if (backup) void action(async () => {
+                    const current = await readBackup(signedIn.id);
+                    if (!current || current.revision !== backup.revision) {
+                      setBackup(current);
+                      setConfirm(null);
+                      throw new Error("The cloud copy changed. Compare the updated progress before restoring.");
+                    }
                     restore(backup.snapshot);
                     if (autoOn) await automatic.align(signedIn.id, backup);
                     setConfirm(null);
